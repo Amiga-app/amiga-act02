@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMIGA</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#f3f4f6">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AMIGA">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, tender: calma, pocas tonalidades, mucho aire
+   IDEA una app de bienestar ya publicada en la tienda, lista para usarse en la exposición
+   PICTURE la propia app dentro de un teléfono: saludo, ánimo de la semana y accesos
+   COLOUR fondo gris claro, menta, cielo, lila, arena y mantequilla muy suaves; tinta azul petróleo; rojo apagado solo para crisis
+   TYPE Poppins para títulos + Inter para texto
+   LAYOUT laptop: teléfono centrado con nota lateral; teléfono: la app a pantalla completa */
+:root{--bg:#e6e8eb;--app:#f3f4f6;--card:#ffffff;--ink:#22404a;--mut:#62777e;--line:#dfe2e6;--deep:#2b6f80;--mint:#e2f1ea;--sky:#e2edf5;--lila:#eae8f3;--peach:#efece4;--butter:#f5f0de;--sos:#b5483f;--sosbg:#eef0f2}
+@supports (color:light-dark(red,red)){:root{color-scheme:light dark;--bg:light-dark(#e6e8eb,#14181f);--app:light-dark(#f3f4f6,#1b2029);--card:light-dark(#ffffff,#232a35);--ink:light-dark(#22404a,#e8eef0);--mut:light-dark(#62777e,#a3b2b8);--line:light-dark(#dfe2e6,#323b48);--deep:light-dark(#2b6f80,#8fd3df);--mint:light-dark(#e2f1ea,#1f3b33);--sky:light-dark(#e2edf5,#1d3142);--lila:light-dark(#eae8f3,#2c2944);--peach:light-dark(#efece4,#33312b);--butter:light-dark(#f5f0de,#3a3524);--sos:light-dark(#b5483f,#f0a39a);--sosbg:light-dark(#eef0f2,#2a2f37)}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Poppins,system-ui,sans-serif;margin:0;line-height:1.15;letter-spacing:-.01em}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.stage{min-height:100%;display:flex;justify-content:center;align-items:center;gap:56px;padding:28px 16px}
+.note{max-width:300px}
+.note h1{font-size:40px;color:var(--deep)}
+.note p{color:var(--mut);margin:12px 0 0}
+.note .sm{font-size:13px}
+.phone{width:400px;height:min(860px,calc(100vh - 56px));min-height:640px;background:var(--app);border-radius:44px;box-shadow:0 0 0 10px #ffffff,0 0 0 11px var(--line),0 30px 60px -30px rgba(40,60,80,.35);box-shadow:0 0 0 10px light-dark(#ffffff,#0b0e13),0 0 0 11px var(--line),0 30px 60px -30px rgba(40,60,80,.35);display:flex;flex-direction:column;overflow:hidden;position:relative}
+@media(max-width:760px){.note{display:none}.stage{padding:0;display:block;height:100%}.phone{width:100%;height:100%;min-height:0;border-radius:0;box-shadow:none}}
+.status{display:flex;justify-content:space-between;padding:12px 26px 0;font-size:13px;font-weight:600}
+@media(max-width:760px){.status{display:none}}
+.top{display:flex;align-items:center;justify-content:space-between;padding:10px 18px 8px;gap:10px}
+.brand{display:flex;align-items:center;gap:8px;font-family:Poppins;font-weight:700;font-size:20px;color:var(--deep)}
+.brand svg{width:30px;height:30px}
+.sos{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid color-mix(in srgb,var(--sos) 35%,transparent);background:var(--sosbg);color:var(--sos);font-weight:600}
+.sos svg{width:18px;height:18px}
+.scr{flex:1;overflow-y:auto;padding:4px 18px 24px;scroll-behavior:smooth}
+.view{display:none}.view.on{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);background:var(--app);padding:6px 6px calc(8px + env(safe-area-inset-bottom,0px))}
+.nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;font-size:12px;color:var(--mut);border-radius:14px}
+.nav button svg{width:24px;height:24px}
+.nav button.on{color:var(--deep);font-weight:600;background:var(--sky)}
+.ic{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-home" viewBox="0 0 24 24"><path class="ic" d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path class="ic" d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path class="ic" d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4z"/></symbol>
+<symbol id="i-leaf" viewBox="0 0 24 24"><path class="ic" d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15zM5 19l7-7"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle class="ic" cx="12" cy="8" r="4"/><path class="ic" d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path class="ic" d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path class="ic" d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect class="ic" x="4" y="5" width="16" height="15" rx="2"/><path class="ic" d="M4 10h16M9 3v4M15 3v4"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path class="ic" d="M5 12l4 4 10-10"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect class="ic" x="5" y="10" width="14" height="10" rx="2"/><path class="ic" d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path class="ic" d="M12 4l2.4 5 5.6.7-4.1 3.8 1 5.5L12 16.3 7.1 19l1-5.5L4 9.7 9.6 9z"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24"><rect class="ic" x="6" y="4" width="12" height="17" rx="2"/><path class="ic" d="M9 4h6v3H9zM9 12h6M9 16h4"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path class="ic" d="M4 12l16-8-6 16-2-7z"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path class="ic" d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path class="ic" d="M19 14A8 8 0 0 1 10 5a7 7 0 1 0 9 9z"/></symbol>
+<symbol id="i-wind" viewBox="0 0 24 24"><path class="ic" d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3"/></symbol>
+<symbol id="logo" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="var(--mint)"/><path d="M16 24s-7-4.2-7-9.2A3.8 3.8 0 0 1 16 12.6a3.8 3.8 0 0 1 7 2.2C23 19.8 16 24 16 24z" fill="var(--deep)"/><circle cx="23.5" cy="9" r="3" fill="#a9cfe0"/></symbol>
+</svg>
+
+<div class="stage">
+  <aside class="note">
+    <h1>AMIGA</h1>
+    <p>Acompañamiento emocional digital para adultos en Colombia. Registra cómo te sientes, respira, conversa con la asistente y agenda con un psicólogo.</p>
+    <p class="sm">Prototipo funcional para la exposición del Equipo 3. Nombres de psicólogos, entradas del diario y horarios son de ejemplo; las líneas de ayuda son reales.</p>
+    <p class="sm"><a href="#admin" style="color:var(--deep);font-weight:600">Abrir el panel del equipo</a>: ábrelo en otra ventana para ver en vivo lo que hace el cliente.</p>
+  </aside>
+
+  <main class="phone" aria-label="Aplicación AMIGA">
+    <div class="status" aria-hidden="true"><span id="clock">9:41</span><span>5G  ▮▮▮ 87%</span></div>
+    <header class="top">
+      <button class="brand" style="border:0;background:none;padding:0;min-height:44px" data-go="inicio" aria-label="Ir al inicio"><svg><use href="#logo"/></svg>AMIGA</button>
+      <button class="sos" data-go="crisis"><svg><use href="#i-heart"/></svg>Ayuda ya</button>
+    </header>
+    <div class="scr" id="scr">
+
+<style>
+.hello h2{font-size:26px}
+.hello p{margin:4px 0 0;color:var(--mut)}
+.card{background:var(--card);border-radius:22px;padding:16px;border:1px solid var(--line);margin-top:14px}
+.card h3{font-size:17px}
+.sub{color:var(--mut);font-size:14px;margin:2px 0 0}
+.moods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+.mood{border:2px solid transparent;border-radius:18px;padding:8px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;min-height:84px;color:var(--ink)}
+.mood svg{width:40px;height:40px}
+.mood.sel{border-color:var(--deep)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:120px;margin-top:14px}
+.bar{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;font-size:12px;color:var(--mut)}
+.bar i{display:block;width:100%;max-width:28px;border-radius:10px;transition:height .4s}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.tile{border:0;border-radius:22px;padding:14px;text-align:left;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;color:var(--ink)}
+.tile svg{width:28px;height:28px;color:var(--deep)}
+.tile b{font-family:Poppins;font-weight:600;font-size:15px;display:block}
+.tile span{font-size:13px;color:var(--mut)}
+.quote{background:var(--lila);border-radius:22px;padding:16px;margin-top:14px;font-family:Poppins;font-weight:500}
+.btn{min-height:48px;border-radius:24px;border:0;background:var(--deep);color:#fff;color:light-dark(#fff,#10262c);font-weight:600;padding:0 20px;width:100%}
+.btn.ghost{background:var(--sky);color:var(--ink)}
+.row{display:flex;gap:10px;align-items:center}
+.pill{display:inline-block;font-size:12px;padding:3px 10px;border-radius:12px;background:var(--mint);font-weight:600}
+textarea,input[type=text]{width:100%;border:1.5px solid var(--line);border-radius:16px;background:var(--app);padding:12px 14px;font-size:16px}
+textarea{min-height:84px;resize:vertical}
+.hd{display:flex;align-items:center;gap:8px;margin:6px 0 4px}
+.hd h2{font-size:24px}
+.backb{border:0;background:var(--sky);border-radius:50%;width:44px;height:44px;display:grid;place-items:center;flex:none}
+.backb svg{width:20px;height:20px}
+.sample{font-size:13px;color:var(--mut);margin-top:10px}
+</style>
+
+<section class="view" id="v-inicio">
+  <div class="hello"><h2 id="greet">Hola, Vale</h2><p>Está bien no tener todo resuelto. ¿Cómo llegas hoy?</p></div>
+  <div class="card">
+    <h3>Registro de hoy</h3>
+    <div class="moods" id="moodsHome"></div>
+    <p class="sub" id="moodMsg" style="margin-top:10px">Toca la carita que más se parece a tu día.</p>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h3>Tu semana</h3><span class="pill" id="streak">5 días seguidos</span></div>
+    <div class="week" id="week"></div>
+  </div>
+  <div class="tiles">
+    <button class="tile" style="background:var(--mint)" data-go="bienestar"><svg><use href="#i-wind"/></svg><div><b>Respira 1 min</b><span>Calma la ansiedad</span></div></button>
+    <button class="tile" style="background:var(--sky)" data-go="chat"><svg><use href="#i-chat"/></svg><div><b>Habla con AMIGA</b><span>Asistente de apoyo</span></div></button>
+    <button class="tile" style="background:var(--peach)" data-go="cita"><svg><use href="#i-cal"/></svg><div><b>Psicólogo</b><span>Teleconsulta</span></div></button>
+    <button class="tile" style="background:var(--butter)" data-go="test"><svg><use href="#i-clip"/></svg><div><b>¿Cómo voy?</b><span>Tamizaje PHQ-9</span></div></button>
+  </div>
+  <div class="quote">Cada pequeño paso cuenta. Hoy ya diste uno al abrir la app.</div>
+</section>
+
+<style>
+.entry{border-top:1px solid var(--line);padding:12px 0;display:flex;gap:12px}
+.entry:first-child{border-top:0}
+.entry svg{width:36px;height:36px;flex:none}
+.entry small{color:var(--mut);font-size:13px}
+.entry p{margin:2px 0 0;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:1.5px solid var(--line);background:var(--app);border-radius:20px;min-height:40px;padding:0 14px;font-size:14px}
+.chip.on{background:var(--sky);border-color:var(--deep);font-weight:600}
+</style>
+<section class="view" id="v-diario">
+  <div class="hd"><h2>Mi diario</h2></div>
+  <p class="sub">Escribir lo que sientes ayuda a ordenarlo. Solo tú lo ves.</p>
+  <div class="card">
+    <h3>¿Qué influyó hoy?</h3>
+    <div class="chips" id="tags"></div>
+    <label for="note" class="sub" style="display:block;margin:12px 0 6px">Nota (opcional)</label>
+    <textarea id="note" placeholder="Hoy me sentí…"></textarea>
+    <button class="btn" id="saveNote" style="margin-top:12px">Guardar en mi diario</button>
+  </div>
+  <div class="card"><h3>Entradas recientes</h3><div id="entries" style="margin-top:6px"></div></div>
+  <p class="sample">Las entradas iniciales son de ejemplo.</p>
+</section>
+
+<style>
+.disc{font-size:13px;background:var(--butter);border-radius:14px;padding:10px 12px;display:flex;gap:8px}
+.disc svg{width:18px;height:18px;flex:none;margin-top:2px}
+.msgs{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.m{max-width:85%;padding:10px 14px;border-radius:20px;font-size:15px}
+.m.a{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+.m.u{background:var(--deep);color:#fff;color:light-dark(#fff,#10262c);align-self:flex-end;border-bottom-right-radius:6px}
+.m.r{background:var(--sosbg);border:1px solid var(--sos)}
+.m.r .btn{background:var(--sos);margin-top:10px;color:#fff}
+.sugs{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px}
+.sugs .chip{flex:none}
+.compose{display:flex;gap:8px;margin-top:8px;position:sticky;bottom:-24px;background:var(--app);padding:8px 0 12px}
+.compose button{width:48px;height:48px;border-radius:50%;border:0;background:var(--deep);color:#fff;color:light-dark(#fff,#10262c);display:grid;place-items:center;flex:none}
+.compose svg{width:22px;height:22px}
+.typing{color:var(--mut);font-size:14px}
+</style>
+<section class="view" id="v-chat">
+  <div class="hd"><h2>AMIGA</h2><span class="pill" style="background:var(--lila)">Asistente IA</span></div>
+  <div class="disc"><svg><use href="#i-lock"/></svg><span>Soy una inteligencia artificial de acompañamiento, no una psicóloga. Si hay riesgo para tu vida, te conecto con la línea 106 y un profesional.</span></div>
+  <div class="msgs" id="msgs" aria-live="polite"></div>
+  <div class="sugs" id="sugs"></div>
+  <form class="compose" id="compose"><label for="txt" style="position:absolute;left:-9999px">Mensaje</label><input type="text" id="txt" placeholder="Escribe cómo te sientes…" autocomplete="off"><button aria-label="Enviar"><svg><use href="#i-send"/></svg></button></form>
+</section>
+
+<style>
+.breath{display:grid;place-items:center;height:290px;position:relative}
+.orb{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffff,var(--mint) 45%,#a9dcc6);background:radial-gradient(circle at 35% 30%,light-dark(#ffffff,#3c6b74),var(--mint) 45%,light-dark(#a9dcc6,#2f6050));box-shadow:0 0 0 18px color-mix(in srgb,var(--mint) 55%,transparent),0 0 0 40px color-mix(in srgb,var(--sky) 45%,transparent);transition:transform 4s ease-in-out}
+.orb.big{transform:scale(1.7)}
+.phase{position:absolute;font-family:Poppins;font-weight:600;font-size:20px;color:var(--ink)}
+.secs{text-align:center;color:var(--mut);margin-top:-6px}
+.les{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.les:first-of-type{border-top:0}
+.les .dot{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;flex:none}
+.les .dot svg{width:24px;height:24px;color:var(--deep)}
+.les b{display:block;font-size:15px}
+.les span{font-size:13px;color:var(--mut)}
+</style>
+<section class="view" id="v-bienestar">
+  <div class="hd"><h2>Respira conmigo</h2></div>
+  <p class="sub">Inhala 4 s, sostén 4 s, exhala 6 s. Tres minutos bajan la activación.</p>
+  <div class="breath"><div class="orb" id="orb"></div><div class="phase" id="phase">Listo</div></div>
+  <p class="secs" id="secs">Ciclo 0 de 10</p>
+  <button class="btn" id="bStart" style="margin-top:10px">Empezar</button>
+  <div class="card">
+    <h3>Aprende</h3>
+    <div class="les"><div class="dot" style="background:var(--lila)"><svg><use href="#i-moon"/></svg></div><div><b>Dormir mejor con ánimo bajo</b><span>Lectura de 4 min</span></div></div>
+    <div class="les"><div class="dot" style="background:var(--peach)"><svg><use href="#i-heart"/></svg></div><div><b>Tristeza o depresión: ¿cómo distinguirlas?</b><span>Revisado por psicóloga · 5 min</span></div></div>
+    <div class="les"><div class="dot" style="background:var(--mint)"><svg><use href="#i-leaf"/></svg></div><div><b>Anclaje 5-4-3-2-1 para la ansiedad</b><span>Ejercicio guiado · 3 min</span></div></div>
+  </div>
+</section>
+
+<style>
+.prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:10px 0 16px}
+.prog i{display:block;height:100%;background:var(--deep);transition:width .3s}
+.q{font-family:Poppins;font-weight:500;font-size:19px}
+.opts{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.opt{min-height:52px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);text-align:left;padding:0 16px;font-size:15px}
+.opt:hover{border-color:var(--deep)}
+.score{font-family:Poppins;font-size:56px;font-weight:700;color:var(--deep);line-height:1}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:14px}
+.scale div{height:10px;border-radius:5px}
+.scale-l{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:4px}
+</style>
+<section class="view" id="v-test">
+  <div class="hd"><button class="backb" data-go="inicio" aria-label="Volver"><svg><use href="#i-back"/></svg></button><h2>¿Cómo voy?</h2></div>
+  <div id="testBox"></div>
+</section>
+
+<style>
+.doc{display:flex;gap:12px;align-items:center;padding:12px;border-radius:18px;border:2px solid var(--line);background:var(--card);width:100%;text-align:left;margin-top:10px}
+.doc.on{border-color:var(--deep)}
+.av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-family:Poppins;font-weight:600;flex:none}
+.doc b{display:block}
+.doc span{font-size:13px;color:var(--mut)}
+.days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px}
+.day{border:1.5px solid var(--line);background:var(--card);border-radius:16px;min-height:60px;font-size:13px;line-height:1.2}
+.day b{display:block;font-size:18px;font-family:Poppins}
+.day.on,.slot.on{background:var(--deep);color:#fff;color:light-dark(#fff,#10262c);border-color:var(--deep)}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.slot{border:1.5px solid var(--line);background:var(--card);border-radius:14px;min-height:44px;font-size:14px;white-space:nowrap}
+.slot:disabled{opacity:.4;text-decoration:line-through;cursor:default}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 10px}
+.total b{font-family:Poppins;font-size:24px;white-space:nowrap}
+</style>
+<section class="view" id="v-cita">
+  <div class="hd"><button class="backb" data-go="inicio" aria-label="Volver"><svg><use href="#i-back"/></svg></button><h2>Agenda tu teleconsulta</h2></div>
+  <p class="sub">Psicólogos con tarjeta profesional verificada. Sesión de 50 min por video.</p>
+  <div id="citaState"></div>
+  <div id="docs"></div>
+  <h3 style="margin-top:18px;font-size:16px">Día</h3><div class="days" id="days"></div>
+  <h3 style="margin-top:16px;font-size:16px">Hora</h3><div class="slots" id="slots"></div>
+  <div class="total"><span class="sub" id="priceNote">Precio por sesión</span><b id="price">$80.000</b></div>
+  <button class="btn" id="book">Confirmar cita</button>
+  <p class="sample">Psicólogos y horarios de ejemplo para la demostración.</p>
+</section>
+
+<style>
+.plan{border:2px solid var(--line);border-radius:22px;padding:16px;margin-top:12px;background:var(--card)}
+.plan.best{border-color:var(--deep);background:linear-gradient(160deg,var(--sky),var(--card) 60%)}
+.plan h3{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.plan .p{font-family:Poppins;font-size:26px;font-weight:700;margin-top:6px;white-space:nowrap}
+.plan .p small{font-size:14px;font-weight:500;color:var(--mut)}
+.plan ul{list-style:none;padding:0;margin:10px 0 14px}
+.plan li{display:flex;gap:8px;font-size:14px;padding:3px 0}
+.plan li svg{width:18px;height:18px;color:var(--deep);flex:none;margin-top:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--sky);border-radius:22px;padding:4px;margin-top:10px}
+.seg button{border:0;background:none;min-height:40px;border-radius:18px;font-size:14px;font-weight:600}
+.seg button.on{background:var(--card)}
+</style>
+<section class="view" id="v-planes">
+  <div class="hd"><button class="backb" data-go="perfil" aria-label="Volver"><svg><use href="#i-back"/></svg></button><h2>Planes</h2></div>
+  <p class="sub">La línea de crisis, el registro de ánimo y la respiración son siempre gratis.</p>
+  <div class="seg" role="group" aria-label="Periodo"><button class="on" data-per="m">Mensual</button><button data-per="y">Anual · ahorra 30%</button></div>
+  <div id="plans"></div>
+</section>
+
+<style>
+.line{display:flex;align-items:center;gap:12px;padding:14px;border-radius:20px;background:var(--card);border:1px solid var(--line);margin-top:10px;text-decoration:none;color:var(--ink)}
+.line .dot{width:48px;height:48px;border-radius:50%;background:var(--sosbg);color:var(--sos);display:grid;place-items:center;flex:none}
+.line .dot svg{width:22px;height:22px}
+.line b{display:block;font-size:16px}
+.line span{font-size:13px;color:var(--mut)}
+.line .num{margin-left:auto;font-family:Poppins;font-weight:700;font-size:18px;white-space:nowrap;color:var(--sos)}
+.hero-sos{background:var(--sosbg);border-radius:24px;padding:18px}
+.hero-sos h2{font-size:24px}
+.hero-sos p{margin:6px 0 0}
+.plan-step{display:flex;gap:10px;align-items:flex-start;margin-top:12px}
+.plan-step i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--mint);display:grid;place-items:center;font-weight:600;font-size:14px;flex:none;margin-top:8px}
+</style>
+<section class="view" id="v-crisis">
+  <div class="hero-sos"><h2>No estás sola, no estás solo</h2><p>Si piensas en hacerte daño o estás en peligro, llama ahora. Las líneas son gratuitas y confidenciales.</p></div>
+  <a class="line" href="tel:106"><div class="dot"><svg><use href="#i-phone"/></svg></div><div><b>Línea 106</b><span>Salud mental · 24 horas · nacional</span></div><span class="num">106</span></a>
+  <a class="line" href="https://wa.me/573007548933"><div class="dot"><svg><use href="#i-chat"/></svg></div><div><b>WhatsApp Línea 106</b><span>Bogotá · escribe si no puedes hablar</span></div><span class="num">300 754 8933</span></a>
+  <a class="line" href="tel:123"><div class="dot"><svg><use href="#i-heart"/></svg></div><div><b>Emergencias</b><span>Riesgo inmediato para la vida</span></div><span class="num">123</span></a>
+  <a class="line" href="tel:6044444448"><div class="dot"><svg><use href="#i-phone"/></svg></div><div><b>Línea Amiga Saludable</b><span>Medellín</span></div><span class="num">(604) 444 4448</span></a>
+  <div class="card">
+    <h3>Mi persona de confianza</h3>
+    <p class="sub">Alguien a quien avisar cuando estés mal.</p>
+    <div class="row" style="margin-top:10px"><label for="tName" style="position:absolute;left:-9999px">Nombre</label><input type="text" id="tName" placeholder="Nombre"><label for="tTel" style="position:absolute;left:-9999px">Teléfono</label><input type="text" id="tTel" placeholder="Teléfono" inputmode="tel"></div>
+    <p class="sub" id="tShow" style="margin-top:8px"></p>
+  </div>
+  <div class="card">
+    <h3>Mi plan de seguridad</h3>
+    <p class="sub">Escríbelo en un momento de calma; aquí lo tendrás cuando lo necesites.</p>
+    <div class="plan-step"><i>1</i><textarea id="ps1" placeholder="Señales de que me estoy sintiendo peor"></textarea></div>
+    <div class="plan-step"><i>2</i><textarea id="ps2" placeholder="Lo que me calma (lugares, música, actividades)"></textarea></div>
+    <div class="plan-step"><i>3</i><textarea id="ps3" placeholder="Cómo hago mi entorno más seguro"></textarea></div>
+    <p class="sub" id="psSaved" style="margin-top:8px">Se guarda solo en este dispositivo.</p>
+  </div>
+</section>
+
+<style>
+.prof{display:flex;align-items:center;gap:14px}
+.prof .av{width:64px;height:64px;font-size:24px;background:var(--lila)}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.set:first-of-type{border-top:0}
+.set span{font-size:13px;color:var(--mut);display:block}
+.sw{appearance:none;width:52px;height:32px;border-radius:16px;background:var(--line);position:relative;flex:none;cursor:pointer;margin:0;transition:background .2s}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw:checked{background:var(--deep)}.sw:checked::after{left:24px}
+.link{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:12px 0;border-top:1px solid var(--line);text-align:left;min-height:52px}
+.link svg{width:22px;height:22px;color:var(--deep)}
+.danger{color:var(--sos);background:none;border:1.5px solid var(--sos)}
+</style>
+<section class="view" id="v-perfil">
+  <div class="prof"><div class="av" id="avatar">V</div><div><h2 style="font-size:22px" id="pName">Vale</h2><span class="pill" id="pPlan">Plan gratuito</span></div></div>
+  <div class="card">
+    <label for="alias"><h3>Tu alias</h3></label>
+    <p class="sub">No pedimos tu nombre real ni tu cédula.</p>
+    <input type="text" id="alias" style="margin-top:10px" maxlength="20">
+  </div>
+  <div class="card">
+    <h3>Privacidad</h3>
+    <div class="set"><label for="sw1">Mensaje positivo diario<span>Actívalo si quieres; una notificación amable a las 8 a. m., sin detalles</span></label><input type="checkbox" class="sw" id="sw1"></div>
+    <div class="set"><label for="sw2">Compartir datos anónimos<span>Solo estadísticas agregadas para mejorar</span></label><input type="checkbox" class="sw" id="sw2"></div>
+    <div class="set"><label for="sw3">Bloqueo con PIN<span>Protege tu diario si prestas el celular</span></label><input type="checkbox" class="sw" id="sw3" checked></div>
+  </div>
+  <div class="card" style="padding-top:4px;padding-bottom:4px">
+    <button class="link" data-go="planes" style="border-top:0"><svg><use href="#i-star"/></svg>Planes y suscripción</button>
+    <button class="link" data-go="cita"><svg><use href="#i-cal"/></svg>Mis citas<span class="sub" id="myAppt" style="margin-left:auto"></span></button>
+    <button class="link" data-go="test"><svg><use href="#i-clip"/></svg>Tamizaje PHQ-9</button>
+    <button class="link" data-go="crisis"><svg><use href="#i-heart"/></svg>Plan de seguridad</button>
+  </div>
+  <p class="sub" style="margin-top:14px">Tus datos de salud se cifran y se tratan según la Ley 1581 de 2012. AMIGA acompaña; no diagnostica ni reemplaza la atención clínica.</p>
+  <button class="btn ghost" id="logout" style="margin-top:14px">Cerrar sesión</button>
+  <button class="btn danger" id="wipe" style="margin-top:10px">Borrar todos mis datos</button>
+</section>
+
+<style>
+.welcome{display:flex;flex-direction:column;min-height:100%;padding-top:6px}
+.wpic{border-radius:28px;background:linear-gradient(160deg,var(--mint),var(--sky) 55%,var(--lila));height:270px;display:grid;place-items:center;position:relative;overflow:hidden}
+.wpic svg{width:150px;height:150px}
+.wpic i{position:absolute;border-radius:50%;background:color-mix(in srgb,var(--card) 55%,transparent)}
+.welcome h2{font-size:30px;margin-top:22px}
+.welcome p{color:var(--mut);margin:8px 0 0}
+.wbtns{display:grid;gap:10px;margin-top:auto;padding-top:22px}
+.legal{font-size:13px;color:var(--mut);text-align:center;margin-top:12px}
+.legal button,.lnk{border:0;background:none;color:var(--deep);font-weight:600;padding:0;font-size:inherit;text-decoration:underline}
+.fld{margin-top:14px}
+.fld label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.fld input{width:100%;border:1.5px solid var(--line);border-radius:16px;background:var(--card);padding:12px 14px;font-size:16px;min-height:48px}
+.fld small{display:block;color:var(--mut);font-size:13px;margin-top:4px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14px}
+.chk input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--deep)}
+.err{color:var(--sos);font-size:14px;margin-top:10px;min-height:20px}
+.pol h3{font-size:16px;margin-top:18px}
+.pol p,.pol li{font-size:15px;color:var(--ink)}
+.pol ul{padding-left:20px;margin:6px 0}
+.noauth .nav{display:none}
+</style>
+<section class="view" id="v-bienvenida">
+  <div class="welcome">
+    <div class="wpic" aria-hidden="true"><i style="width:180px;height:180px;left:-50px;top:-40px"></i><i style="width:120px;height:120px;right:-30px;bottom:-20px"></i><svg><use href="#logo"/></svg></div>
+    <h2>Una amiga que te escucha</h2>
+    <p>Registra cómo te sientes, respira cuando lo necesites y habla con un psicólogo cuando quieras dar el siguiente paso.</p>
+    <div class="wbtns">
+      <button class="btn" data-go="registro">Crear mi cuenta</button>
+      <button class="btn ghost" data-go="ingreso">Ya tengo cuenta</button>
+    </div>
+    <p class="legal">Al continuar aceptas la <button data-go="politica">política de uso y tratamiento de datos</button>.</p>
+  </div>
+</section>
+
+<section class="view" id="v-registro">
+  <div class="hd"><button class="backb" data-go="bienvenida" aria-label="Volver"><svg><use href="#i-back"/></svg></button><h2>Crea tu cuenta</h2></div>
+  <p class="sub">Solo pedimos lo necesario. Puedes usar un alias en lugar de tu nombre.</p>
+  <form id="fReg" novalidate>
+    <div class="fld"><label for="rAlias">¿Cómo quieres que te llame?</label><input id="rAlias" type="text" maxlength="20" placeholder="Ej.: Vale" autocomplete="nickname"></div>
+    <div class="fld"><label for="rMail">Correo electrónico</label><input id="rMail" type="email" placeholder="tucorreo@ejemplo.com" autocomplete="email"></div>
+    <div class="fld"><label for="rPass">Contraseña</label><input id="rPass" type="password" placeholder="Mínimo 8 caracteres" autocomplete="new-password"><small>Usa letras y números.</small></div>
+    <label class="chk"><input type="checkbox" id="rAge"><span>Tengo 18 años o más.</span></label>
+    <label class="chk"><input type="checkbox" id="rPol"><span>Leí y acepto la <button type="button" class="lnk" data-go="politica">política de uso y tratamiento de datos</button>, incluido el uso de mis datos de salud para acompañarme.</span></label>
+    <p class="err" id="rErr" role="alert"></p>
+    <button class="btn">Crear cuenta</button>
+  </form>
+  <p class="legal">¿Ya tienes cuenta? <button data-go="ingreso">Ingresa aquí</button></p>
+</section>
+
+<section class="view" id="v-ingreso">
+  <div class="hd"><button class="backb" data-go="bienvenida" aria-label="Volver"><svg><use href="#i-back"/></svg></button><h2>Hola de nuevo</h2></div>
+  <p class="sub">Ingresa para ver tu diario y tus citas.</p>
+  <form id="fLog" novalidate>
+    <div class="fld"><label for="lMail">Correo electrónico</label><input id="lMail" type="email" placeholder="tucorreo@ejemplo.com" autocomplete="email"></div>
+    <div class="fld"><label for="lPass">Contraseña</label><input id="lPass" type="password" placeholder="Tu contraseña" autocomplete="current-password"></div>
+    <p class="err" id="lErr" role="alert"></p>
+    <button class="btn">Ingresar</button>
+  </form>
+  <p class="legal"><button id="forgot">Olvidé mi contraseña</button></p>
+  <p class="legal">¿Primera vez? <button data-go="registro">Crea tu cuenta</button></p>
+</section>
+
+<section class="view" id="v-politica">
+  <div class="hd"><button class="backb" id="polBack" aria-label="Volver"><svg><use href="#i-back"/></svg></button><h2>Política de uso y datos</h2></div>
+  <div class="pol">
+    <p class="sub">Versión de prototipo, diciembre de 2026. Basada en la Ley 1581 de 2012 de protección de datos personales.</p>
+    <h3>1. Qué es AMIGA</h3>
+    <p>Una app de acompañamiento emocional. No diagnostica ni reemplaza la atención de un profesional de la salud. En una emergencia llama a la Línea 106 o al 123.</p>
+    <h3>2. Qué datos recogemos</h3>
+    <ul><li>De cuenta: alias, correo y contraseña cifrada.</li><li>Sensibles de salud: registros de ánimo, diario, respuestas del PHQ-9 y conversaciones con la asistente.</li><li>De pago: los procesa una pasarela certificada; AMIGA no guarda números de tarjeta.</li></ul>
+    <h3>3. Para qué los usamos</h3>
+    <p>Para mostrarte tu progreso, personalizar ejercicios, detectar señales de riesgo y conectarte con ayuda, y para agendar tus teleconsultas. Nunca vendemos tus datos ni los usamos para publicidad.</p>
+    <h3>4. Datos sensibles</h3>
+    <p>Tratamos tus datos de salud solo con tu autorización expresa. Puedes no responder preguntas sensibles y la app sigue funcionando.</p>
+    <h3>5. Inteligencia artificial</h3>
+    <p>La asistente AMIGA es una IA. Si detecta riesgo para tu vida, te muestra las líneas de crisis; un equipo de psicólogos revisa los protocolos y las respuestas de forma anónima.</p>
+    <h3>6. Seguridad</h3>
+    <p>Cifrado en tránsito y en reposo, bloqueo con PIN o huella y acceso restringido a los datos.</p>
+    <h3>7. Tus derechos</h3>
+    <p>Conocer, actualizar, rectificar y suprimir tus datos, y revocar tu autorización. Puedes borrar todo desde Perfil o escribir a privacidad@amiga-app.co (correo de ejemplo del prototipo).</p>
+  </div>
+</section>
+
+    </div>
+    <nav class="nav" id="nav">
+      <button data-go="inicio"><svg><use href="#i-home"/></svg>Inicio</button>
+      <button data-go="diario"><svg><use href="#i-book"/></svg>Diario</button>
+      <button data-go="chat"><svg><use href="#i-chat"/></svg>AMIGA</button>
+      <button data-go="bienestar"><svg><use href="#i-leaf"/></svg>Respira</button>
+      <button data-go="perfil"><svg><use href="#i-user"/></svg>Perfil</button>
+    </nav>
+
+<style>
+.sheet{position:absolute;inset:0;background:rgba(20,30,40,.35);display:none;align-items:flex-end;z-index:5}
+.sheet.on{display:flex}
+.sheet>div{background:var(--app);width:100%;border-radius:28px 28px 0 0;padding:24px 20px calc(24px + env(safe-area-inset-bottom,0px));animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sheet .okic{width:60px;height:60px;border-radius:50%;background:var(--mint);display:grid;place-items:center;margin-bottom:12px}
+.sheet .okic svg{width:30px;height:30px;color:var(--deep)}
+.sheet h3{font-size:21px}
+.sheet p{color:var(--mut);margin:6px 0 16px}
+</style>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div><div class="okic" id="shI"><svg><use href="#i-check"/></svg></div><h3 id="shT"></h3><p id="shP"></p><div id="shB" style="display:grid;gap:10px"></div></div></div>
+  </main>
+</div>
+
+<style>
+#adm{display:none;min-height:100%;background:var(--bg)}
+body.adm .stage{display:none}
+body.adm #adm{display:block}
+.ahead{background:linear-gradient(150deg,var(--mint),var(--sky) 60%,var(--lila));padding:24px max(4vw,16px) 22px}
+.ahead .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between}
+.ahead h1{font-size:clamp(26px,3.4vw,38px);line-height:1.08;letter-spacing:-.02em;color:var(--ink)}
+.ahead p{margin:6px 0 0;color:var(--ink);max-width:640px;font-size:15px}
+.live{display:inline-flex;align-items:center;gap:8px;background:var(--card);border-radius:20px;padding:8px 14px;font-size:14px;font-weight:600;white-space:nowrap}
+.live i{width:10px;height:10px;border-radius:50%;background:#3aa776;box-shadow:0 0 0 4px color-mix(in srgb,#3aa776 25%,transparent);animation:pulse 1.6s ease-in-out infinite}
+.live.off i{background:var(--mut);box-shadow:none;animation:none}
+@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,#3aa776 5%,transparent)}}
+.abody{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 40px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.kpi b{display:block;font-family:Poppins;font-size:30px;line-height:1.1}
+.kpi span{font-size:13px;color:var(--mut)}
+.kpi.warn{border-color:var(--sos);background:var(--sosbg)}
+.kpi.warn b{color:var(--sos)}
+.acols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;margin-top:16px}
+@media(max-width:860px){.acols{grid-template-columns:minmax(0,1fr)}}
+.apanel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px}
+.apanel h2{font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.apanel h2 small{font-family:Inter;font-weight:500;font-size:13px;color:var(--mut)}
+.arow{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.arow:first-of-type{border-top:0}
+.arow .who{flex:1;min-width:160px}
+.arow .who b{display:block}
+.arow .who span{font-size:13px;color:var(--mut)}
+.abtn{min-height:40px;border-radius:20px;border:0;padding:0 14px;font-weight:600;font-size:14px;background:var(--deep);color:#fff;color:light-dark(#fff,#10262c)}
+.abtn.g{background:var(--sky);color:var(--ink)}
+.abtn.r{background:none;border:1.5px solid var(--line);color:var(--mut)}
+.st{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:12px;white-space:nowrap}
+.st.p{background:var(--butter)}.st.c{background:var(--mint)}.st.x{background:var(--sosbg);color:var(--sos)}.st.a{background:var(--sky)}
+.alert-dot{width:12px;height:12px;border-radius:50%;background:var(--sos);flex:none}
+.alert-dot.ok{background:var(--line)}
+.aempty{color:var(--mut);font-size:14px;padding:10px 0}
+.utable{width:100%;border-collapse:collapse;font-size:14px}
+.utable th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:8px 6px;border-bottom:1px solid var(--line)}
+.utable td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.utable td.n{text-align:right;white-space:nowrap}
+.spark{display:flex;gap:3px;align-items:flex-end;height:28px;width:84px}
+.spark i{flex:1;border-radius:3px;min-height:4px}
+.mface{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.mface svg{width:22px;height:22px}
+.anote{font-size:13px;color:var(--mut);margin-top:14px}
+@media(max-width:600px){.utable thead{display:none}.utable tr{display:grid;grid-template-columns:1fr auto;padding:8px 0;border-bottom:1px solid var(--line)}.utable td{border:0;padding:3px 0}.utable td.hide{display:none}}
+</style>
+<div id="adm" aria-label="Panel del equipo AMIGA">
+  <header class="ahead"><div class="in">
+    <div><h1>Panel del equipo AMIGA</h1><p>Lo que pasa en la app, en vivo: alertas de riesgo, citas por confirmar y el ánimo de cada usuario. No muestra diarios ni conversaciones.</p></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="live" id="aLive"><i></i><span id="aMode">Conectando…</span></span><a class="abtn g" href="#inicio" style="display:inline-flex;align-items:center;text-decoration:none">Ver la app</a></div>
+  </div></header>
+  <div class="abody">
+    <div id="aDeny" style="display:none" class="apanel"><h2>Solo para el equipo de AMIGA</h2><p class="sub" id="aDenyTxt">Este panel lo ven la dueña de la app y las personas con permiso de edición.</p>
+      <form id="aLogin" style="display:none;max-width:380px" novalidate><div class="fld"><label for="aMail">Correo del equipo</label><input id="aMail" type="email" autocomplete="username"></div><div class="fld"><label for="aPass">Contraseña</label><input id="aPass" type="password" autocomplete="current-password"></div><p class="err" id="aErr" role="alert"></p><button class="btn">Entrar al panel</button></form></div>
+    <div id="aMain">
+      <div class="kpis" id="aKpis"></div>
+      <div class="acols">
+        <section class="apanel"><h2>Alertas de riesgo <small id="aAlN"></small></h2><div id="aAlerts"></div></section>
+        <section class="apanel"><h2>Citas <small id="aCiN"></small></h2><div id="aCitas"></div></section>
+      </div>
+      <section class="apanel" style="margin-top:16px"><h2>Usuarios <small id="aUsN"></small></h2><div style="overflow-x:auto"><table class="utable"><thead><tr><th>Alias</th><th>Plan</th><th>Ánimo hoy</th><th>Últimos 7 días</th><th>PHQ-9</th><th>Última actividad</th></tr></thead><tbody id="aUsers"></tbody></table></div></section>
+      <p class="anote" id="aHelp"></p>
+    </div>
+  </div>
+</div>
+
+<script src="firebase-config.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const K='amiga-app-v1';
+const load=()=>{try{return JSON.parse(localStorage.getItem(K))||null}catch(e){return null}};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}queuePush()};
+const MOODS=[
+ {n:'Muy mal',c:'var(--lila)',m:'M11 25q5-4 10 0'},
+ {n:'Mal',c:'var(--sky)',m:'M11 24q5-2.5 10 0'},
+ {n:'Regular',c:'var(--butter)',m:'M11 22h10'},
+ {n:'Bien',c:'var(--mint)',m:'M11 21q5 3.5 10 0'},
+ {n:'Muy bien',c:'var(--peach)',m:'M10 20q6 6 12 0'}];
+const face=(i)=>`<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="${MOODS[i].c}"/><circle cx="11.5" cy="13.5" r="1.8" fill="var(--ink)"/><circle cx="20.5" cy="13.5" r="1.8" fill="var(--ink)"/><path d="${MOODS[i].m}" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+const DAYS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const fmtDay=d=>`${DAYS[d.getDay()]} ${d.getDate()}`;
+const today=new Date();
+const ago=n=>{const d=new Date(today);d.setDate(d.getDate()-n);return d};
+const def={alias:'Vale',premium:false,per:'m',week:[1,2,2,3,1,3,null],today:null,
+ entries:[{d:fmtDay(ago(1)),m:3,t:['Familia','Ejercicio'],x:'Salí a caminar con mi hermana. Me ayudó más de lo que pensé.'},
+          {d:fmtDay(ago(2)),m:1,t:['Trabajo','Sueño'],x:'Dormí mal y en la reunión sentí que no daba más.'},
+          {d:fmtDay(ago(4)),m:2,t:['Soledad'],x:'Fin de semana sin planes. Escribí aquí en vez de quedarme en la cama.'}],
+ chat:[],trust:{n:'',t:''},ps:['','',''],appt:null,phq:null,user:null,cita:null,alertas:[],seen:{},cid:'c'+Math.random().toString(36).slice(2,10)};
+const S=Object.assign({},def,load()||{});
+
+/* navegación */
+const VIEWS=['inicio','diario','chat','bienestar','perfil','crisis','cita','planes','test','bienvenida','registro','ingreso','politica'];
+const OPEN=['bienvenida','registro','ingreso','politica','crisis'];
+let prevView='bienvenida';
+function go(v){if(v==='admin'){showAdmin();return}document.body.classList.remove('adm');if(!VIEWS.includes(v))v=S.user?'inicio':'bienvenida';if(!S.user&&!OPEN.includes(v))v='bienvenida';if(S.user&&['bienvenida','registro','ingreso'].includes(v))v='inicio';const cur=($('.view.on')||{}).id;if(v==='politica'&&cur&&cur!=='v-politica')prevView=cur.slice(2);document.body.classList.toggle('noauth',!S.user);$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));$('#scr').scrollTop=0;if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);if(v==='chat')setTimeout(()=>{$('#scr').scrollTop=1e6},30)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();go(b.dataset.go)}});
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+
+/* hoja de diálogo */
+function sheet(t,p,btns,icon){$('#shT').textContent=t;$('#shP').textContent=p;$('#shI').style.display=icon===false?'none':'grid';$('#shB').innerHTML='';(btns||[{l:'Entendido'}]).forEach(b=>{const el=document.createElement('button');el.className='btn'+(b.g?' ghost':'');el.textContent=b.l;el.onclick=()=>{$('#sheet').classList.remove('on');b.f&&b.f()};$('#shB').appendChild(el)});$('#sheet').classList.add('on')}
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('#sheet').classList.remove('on')});
+
+/* inicio */
+const MSG=['Gracias por contarlo. ¿Quieres hablar con AMIGA o respirar un momento?','Los días grises pasan. Un ejercicio de respiración puede ayudar.','Un día neutro también cuenta. Sigue registrando.','Qué bueno. Anota en tu diario qué te ayudó hoy.','Celebra este día. Guárdalo en tu diario para recordarlo.'];
+function renderHome(){
+ $('#greet').textContent='Hola, '+S.alias;
+ $('#moodsHome').innerHTML=MOODS.map((m,i)=>`<button class="mood${S.today===i?' sel':''}" style="background:${S.today===i?m.c:'transparent'}" data-m="${i}" aria-pressed="${S.today===i}">${face(i)}${m.n}</button>`).join('');
+ if(S.today!=null)$('#moodMsg').textContent=MSG[S.today];
+ const w=S.week.slice();w[6]=S.today;
+ $('#week').innerHTML=w.map((v,i)=>{const d=ago(6-i);return `<div class="bar"><i style="height:${v==null?6:22+v*18}%;background:${v==null?'var(--line)':MOODS[v].c};border:${v==null?'0':'1px solid color-mix(in srgb,var(--ink) 12%,transparent)'}"></i>${i===6?'Hoy':DAYS[d.getDay()]}</div>`}).join('');
+ $('#streak').textContent=(S.today!=null?6:5)+' días seguidos';
+}
+$('#moodsHome').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;S.today=+b.dataset.m;save();renderHome();if(S.today===0)setTimeout(()=>sheet('Gracias por decirlo','Hoy parece un día difícil. ¿Quieres que te acompañe?',[{l:'Hablar con AMIGA',f:()=>go('chat')},{l:'Ver líneas de ayuda',g:1,f:()=>go('crisis')}],false),350)});
+
+/* diario */
+const TAGS=['Trabajo','Familia','Pareja','Sueño','Soledad','Dinero','Ejercicio','Estudio'];let selTags=[];
+function renderDiary(){
+ $('#tags').innerHTML=TAGS.map(t=>`<button class="chip${selTags.includes(t)?' on':''}" data-t="${t}" aria-pressed="${selTags.includes(t)}">${t}</button>`).join('');
+ $('#entries').innerHTML=S.entries.length?S.entries.map(e=>`<div class="entry">${face(e.m)}<div><small>${esc(e.d)} · ${esc(MOODS[e.m].n)}${e.t.length?' · '+e.t.map(esc).join(', '):''}</small><p>${esc(e.x)||'<span class="sub">Sin nota</span>'}</p></div></div>`).join(''):'<p class="sub">Aún no tienes entradas.</p>';
+}
+$('#tags').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;selTags=selTags.includes(t)?selTags.filter(x=>x!==t):[...selTags,t];renderDiary()});
+$('#saveNote').addEventListener('click',()=>{const x=$('#note').value.trim();const m=S.today??2;S.entries.unshift({d:'Hoy',m,t:selTags.slice(),x});selTags=[];$('#note').value='';save();renderDiary();sheet('Guardado en tu diario','Escribir es una forma de cuidarte. Vuelve cuando quieras.')});
+
+/* chat */
+const RISK=/suicid|matarme|morir|no quiero vivir|quitarme la vida|hacerme daño|cortarme|desaparecer para siempre|acabar con todo/i;
+const RULES=[
+ [/ansi|nervio|pánico|panico|angust/i,'La ansiedad se siente en el cuerpo y es muy real. Probemos algo corto: inhala 4 segundos, sostén 4 y exhala 6. ¿Quieres que lo hagamos juntas en la sección Respira?'],
+ [/dorm|sueño|insomn|cansad/i,'Dormir mal hace que todo pese más. Una rutina sencilla ayuda: misma hora para acostarte, pantallas fuera 30 minutos antes y luz baja. ¿Qué suele pasar por tu mente en la noche?'],
+ [/trabaj|jefe|oficina|estudi|universidad/i,'Suena a mucha presión. ¿Qué parte te está costando más: la carga, las personas o la sensación de no ser suficiente?'],
+ [/sol[oa]|nadie|aislad/i,'Sentirse solo duele. Gracias por escribirme. ¿Hay una persona, aunque sea una, a quien podrías enviarle un mensaje hoy? Puedo ayudarte a redactarlo.'],
+ [/trist|llor|vac[ií]o|sin ganas|desanim/i,'Gracias por contármelo. Cuando la tristeza dura más de dos semanas y quita las ganas de casi todo, vale la pena hablar con un profesional. ¿Hace cuánto te sientes así?'],
+ [/psic[oó]log|terapia|cita|profesional/i,'Puedo ayudarte a agendar una teleconsulta con un psicólogo verificado. La sesión cuesta $80.000, o $72.000 con Premium.'],
+ [/gracias|mejor|bien/i,'Me alegra leerte. Recuerda que puedes volver cuando quieras; aquí sigo.']];
+const SUGS=['Me siento ansiosa','No puedo dormir','Me siento sola','Quiero hablar con un psicólogo'];
+function bubble(m){if(m.r)return `<div class="m r"><b>Tu vida importa.</b> Lo que escribiste me preocupa y quiero que hables ya con una persona. La Línea 106 atiende gratis las 24 horas. Si estás en peligro inmediato, llama al 123.<button class="btn" data-go="crisis">Ver líneas de ayuda</button></div>`;return `<div class="m ${m.u?'u':'a'}">${esc(m.x)}</div>`}
+function renderChat(){
+ const base=[{x:`Hola, ${S.alias}. Soy AMIGA. Estoy aquí para escucharte, sin juicios. ¿Cómo te sientes en este momento?`}];
+ $('#msgs').innerHTML=base.concat(S.chat).map(bubble).join('');
+ $('#sugs').innerHTML=SUGS.map(s=>`<button class="chip" data-s="${s}">${s}</button>`).join('');
+}
+function reply(t){if(RISK.test(t))return{r:1};for(const[r,a]of RULES)if(r.test(t))return{x:a};return{x:'Te leo. Cuéntame un poco más: ¿qué pasó hoy que te hizo sentir así?'}}
+function send(t){t=t.trim();if(!t)return;S.chat.push({u:1,x:t});renderChat();const ty=document.createElement('div');ty.className='typing';ty.textContent='AMIGA está escribiendo…';$('#msgs').appendChild(ty);$('#scr').scrollTop=1e6;setTimeout(()=>{const rp=reply(t);if(rp.r)addAlert('chat','Mensaje con palabras de riesgo en el chat');S.chat.push(rp);if(S.chat.length>40)S.chat=S.chat.slice(-40);save();renderChat();$('#scr').scrollTop=1e6},900)}
+$('#compose').addEventListener('submit',e=>{e.preventDefault();send($('#txt').value);$('#txt').value=''});
+$('#sugs').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)send(b.dataset.s)});
+
+/* respiración */
+let bt=null;
+$('#bStart').addEventListener('click',()=>{
+ if(bt){clearTimeout(bt);bt=null;$('#orb').classList.remove('big');$('#phase').textContent='Listo';$('#bStart').textContent='Empezar';return}
+ $('#bStart').textContent='Detener';let c=0;const P=[['Inhala',4000,true],['Sostén',4000,true],['Exhala',6000,false]];let k=0;
+ const step=()=>{if(k===0){c++;if(c>10){$('#bStart').click();sheet('Muy bien','Completaste 10 ciclos. Nota cómo está tu cuerpo ahora.');return}$('#secs').textContent=`Ciclo ${c} de 10`}const[p,ms,big]=P[k];$('#phase').textContent=p;$('#orb').style.transitionDuration=ms+'ms';$('#orb').classList.toggle('big',big);k=(k+1)%3;bt=setTimeout(step,ms)};step();
+});
+
+/* PHQ-9 */
+const PHQ=['Poco interés o placer en hacer las cosas','Sentirse desanimado, deprimido o sin esperanza','Problemas para dormir, o dormir demasiado','Sentirse cansado o con poca energía','Poco apetito o comer en exceso','Sentirse mal consigo mismo, o sentir que es un fracaso','Dificultad para concentrarse (leer, ver televisión)','Moverse o hablar muy lento, o estar muy inquieto','Pensamientos de que estaría mejor muerto o de hacerse daño'];
+const OPT=['Nunca','Varios días','Más de la mitad de los días','Casi todos los días'];
+const BANDS=[[4,'Mínimo','var(--mint)'],[9,'Leve','var(--sky)'],[14,'Moderado','var(--butter)'],[19,'Moderadamente severo','var(--peach)'],[27,'Severo','var(--lila)']];
+let qa=[];
+function renderTest(){
+ const b=$('#testBox');
+ if(qa.length===0&&S.phq!==null&&!b.dataset.run){return showResult(S.phq.s,S.phq.i9)}
+ if(qa.length<9){b.dataset.run=1;const i=qa.length;b.innerHTML=`<p class="sub">Durante las últimas 2 semanas, ¿con qué frecuencia te ha molestado…? Pregunta ${i+1} de 9</p><div class="prog"><i style="width:${i/9*100}%"></i></div><p class="q">${PHQ[i]}</p><div class="opts">${OPT.map((o,j)=>`<button class="opt" data-a="${j}">${o}</button>`).join('')}</div>${i?'<button class="btn ghost" id="qBack" style="margin-top:14px">Anterior</button>':''}`;return}
+ delete b.dataset.run;const s=qa.reduce((a,c)=>a+c,0);S.phq={s,i9:qa[8],t:Date.now()};if(qa[8]>0)addAlert('phq9','PHQ-9: pregunta 9 «'+OPT[qa[8]]+'»');save();qa=[];showResult(s,S.phq.i9);
+}
+function showResult(s,i9){const band=BANDS.find(x=>s<=x[0]);
+ $('#testBox').innerHTML=`<div class="card" style="margin-top:6px"><p class="sub">Tu resultado</p><div class="row" style="align-items:baseline;gap:8px"><span class="score">${s}</span><span class="sub">de 27 · ${band[1]}</span></div><div class="scale">${BANDS.map(x=>`<div style="background:${x[2]};outline:${x===band?'2px solid var(--deep)':'0'}"></div>`).join('')}</div><div class="scale-l"><span>0</span><span>27</span></div><p style="margin:14px 0 0;font-size:15px">${s>=10?'Tu puntaje sugiere síntomas que vale la pena revisar con un psicólogo. No es un diagnóstico, pero es una buena razón para pedir apoyo.':'Tu puntaje es bajo. Sigue registrando tu ánimo; si cambia, repite el tamizaje en dos semanas.'}</p></div>
+ ${i9>0?'<div class="m r" style="max-width:100%;margin-top:14px"><b>Respondiste que has tenido pensamientos de hacerte daño.</b> Queremos que hables hoy con alguien. La Línea 106 es gratuita y atiende 24 horas.<button class="btn" data-go="crisis">Ver líneas de ayuda</button></div>':''}
+ <div style="display:grid;gap:10px;margin-top:14px">${s>=10?'<button class="btn" data-go="cita">Agendar con un psicólogo</button>':''}<button class="btn ghost" id="qAgain">Repetir el tamizaje</button></div><p class="sample">PHQ-9 (Kroenke, Spitzer y Williams, 2001). Herramienta de tamizaje, no de diagnóstico.</p>`}
+$('#testBox').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a){qa.push(+a.dataset.a);renderTest();return}if(e.target.id==='qBack'){qa.pop();renderTest()}if(e.target.id==='qAgain'){qa=[];$('#testBox').dataset.run=1;renderTest()}});
+
+/* citas */
+const DOCS=[{n:'Laura Méndez',e:'Psicóloga clínica · ansiedad y depresión',c:'var(--peach)'},{n:'Andrés Rojas',e:'Psicólogo · duelo y estrés laboral',c:'var(--sky)'},{n:'Camila Torres',e:'Psicóloga · terapia cognitivo-conductual',c:'var(--mint)'}];
+const SL=['8:00','9:00','11:00','14:00','16:00','18:00'];
+let cd=0,cday=1,cslot=null;
+const wd=n=>{let d=new Date(today),k=0;while(k<n){d.setDate(d.getDate()+1);if(d.getDay()%6)k++}return d};
+function renderCita(){
+ $('#docs').innerHTML=DOCS.map((d,i)=>`<button class="doc${cd===i?' on':''}" data-d="${i}" aria-pressed="${cd===i}"><div class="av" style="background:${d.c}">${d.n.split(' ').map(x=>x[0]).join('')}</div><div><b>${d.n}</b><span>${d.e}</span></div></button>`).join('');
+ $('#days').innerHTML=[1,2,3,4,5].map(n=>{const d=wd(n);return `<button class="day${cday===n?' on':''}" data-day="${n}">${DAYS[d.getDay()]}<b>${d.getDate()}</b></button>`}).join('');
+ $('#slots').innerHTML=SL.map((s,i)=>`<button class="slot${cslot===s?' on':''}" data-sl="${s}" ${(i+cd+cday)%4===0?'disabled':''}>${s}</button>`).join('');
+ $('#price').textContent=S.premium?'$72.000':'$80.000';$('#priceNote').textContent=S.premium?'Precio con Premium (10% menos)':'Precio por sesión';
+}
+$('#v-cita').addEventListener('click',e=>{const d=e.target.closest('[data-d]'),y=e.target.closest('[data-day]'),s=e.target.closest('[data-sl]');if(d){cd=+d.dataset.d;cslot=null}if(y){cday=+y.dataset.day;cslot=null}if(s&&!s.disabled)cslot=s.dataset.sl;if(d||y||s)renderCita()});
+$('#book').addEventListener('click',()=>{if(!cslot)return sheet('Elige una hora','Selecciona un horario disponible para continuar.',null,false);const dd=wd(cday);S.appt=`${fmtDay(dd)} ${cslot}`;S.cita={doc:DOCS[cd].n,fecha:fmtDay(dd),hora:cslot,precio:S.premium?72000:80000,t:Date.now()};save();renderCitaState();renderPerfil();sheet('Cita solicitada',`${DOCS[cd].n} · ${fmtDay(dd)} a las ${cslot}. Recibirás el enlace de videollamada 15 minutos antes. El equipo de AMIGA la confirmará en breve. Pago de ${S.premium?'$72.000':'$80.000'} (demostración, sin cobro real).`)});
+
+/* planes */
+const PLANS=[
+ {n:'Gratis',m:'$0',y:'$0',f:['Registro de ánimo y diario','Respiración y contenidos básicos','Línea de crisis y plan de seguridad']},
+ {n:'Premium',m:'$29.900',y:'$250.000',best:1,f:['Chat ilimitado con AMIGA','Programas guiados de 4 semanas','Informe mensual de tu ánimo','10% de descuento en teleconsultas']},
+ {n:'Empresas',m:'$15.000',y:'$15.000',u:'por empleado al mes',f:['Premium para todo el equipo','4 teleconsultas al año por persona','Panel anónimo de bienestar para RR. HH.']}];
+function renderPlanes(){
+ $$('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.per===S.per));
+ $('#plans').innerHTML=PLANS.map((p,i)=>`<div class="plan${p.best?' best':''}"><h3>${p.n}${p.best?'<span class="pill">Recomendado</span>':''}</h3><div class="p">${S.per==='y'?p.y:p.m} <small>${p.u||(i===0?'para siempre':S.per==='y'?'al año':'al mes')}</small></div><ul>${p.f.map(f=>`<li><svg><use href="#i-check"/></svg>${f}</li>`).join('')}</ul>${i===1?`<button class="btn" data-plan="1">${S.premium?'Tu plan actual':'Probar 7 días gratis'}</button>`:i===2?'<button class="btn ghost" data-plan="2">Solicitar propuesta</button>':''}</div>`).join('');
+}
+$('#v-planes').addEventListener('click',e=>{const p=e.target.closest('[data-per]');if(p){S.per=p.dataset.per;save();renderPlanes()}const b=e.target.closest('[data-plan]');if(!b)return;if(b.dataset.plan==='2')return sheet('Gracias por tu interés','Un asesor de AMIGA te contactará para armar la propuesta de tu empresa. (Demostración)');if(S.premium)return;S.premium=true;save();renderAll();sheet('Premium activado','Tienes 7 días gratis. Luego $29.900 al mes; cancela cuando quieras. (Demostración, sin cobro real)')});
+
+/* crisis */
+function renderCrisis(){$('#tName').value=S.trust.n;$('#tTel').value=S.trust.t;$('#tShow').textContent=S.trust.n&&S.trust.t?`Avisar a ${S.trust.n}: ${S.trust.t}`:'Aún no has agregado a nadie.';['ps1','ps2','ps3'].forEach((id,i)=>$('#'+id).value=S.ps[i])}
+['tName','tTel'].forEach(id=>$('#'+id).addEventListener('input',()=>{S.trust={n:$('#tName').value.trim(),t:$('#tTel').value.trim()};save();$('#tShow').textContent=S.trust.n&&S.trust.t?`Avisar a ${S.trust.n}: ${S.trust.t}`:'Aún no has agregado a nadie.'}));
+['ps1','ps2','ps3'].forEach((id,i)=>$('#'+id).addEventListener('input',()=>{S.ps[i]=$('#'+id).value;save();$('#psSaved').textContent='Guardado en este dispositivo.'}));
+
+/* perfil */
+function renderPerfil(){$('#alias').value=S.alias;$('#pName').textContent=S.alias;$('#avatar').textContent=(S.alias[0]||'A').toUpperCase();$('#pPlan').textContent=S.premium?'Premium':'Plan gratuito';$('#pPlan').style.background=S.premium?'var(--peach)':'var(--mint)';$('#myAppt').textContent=S.appt?S.appt+' · '+citaEstadoTxt():''}
+$('#alias').addEventListener('input',()=>{S.alias=$('#alias').value.trim()||'Amiga';save();renderPerfil();renderHome()});
+$('#wipe').addEventListener('click',()=>sheet('¿Borrar todos tus datos?','Se eliminarán tu diario, tus registros, el chat y tu plan de seguridad de este dispositivo. No se puede deshacer.',[{l:'Sí, borrar todo',f:()=>{removeRemote();try{localStorage.removeItem(K)}catch(e){}Object.assign(S,JSON.parse(JSON.stringify(def)),{week:[null,null,null,null,null,null,null],entries:[],alias:'Amiga'});renderAll();go('inicio')}},{l:'Cancelar',g:1}],false));
+
+/* cuenta */
+const okMail=m=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m);
+$('#fReg').addEventListener('submit',e=>{e.preventDefault();const a=$('#rAlias').value.trim(),m=$('#rMail').value.trim(),p=$('#rPass').value;let er='';
+ if(!a)er='Escribe un alias.';else if(!okMail(m))er='Revisa tu correo.';else if(p.length<8||!/\d/.test(p)||!/[a-zA-Z]/.test(p))er='La contraseña debe tener 8 caracteres, con letras y números.';else if(!$('#rAge').checked)er='AMIGA es para personas mayores de 18 años.';else if(!$('#rPol').checked)er='Para continuar debes aceptar la política de datos.';
+ $('#rErr').textContent=er;if(er)return;S.user={mail:m};S.alias=a;save();$('#fReg').reset();renderAll();go('inicio');sheet('Bienvenida, '+a,'Tu cuenta está lista. Empieza contándonos cómo llegas hoy.')});
+$('#fLog').addEventListener('submit',e=>{e.preventDefault();const m=$('#lMail').value.trim(),p=$('#lPass').value;let er='';if(!okMail(m))er='Revisa tu correo.';else if(p.length<8)er='La contraseña tiene al menos 8 caracteres.';$('#lErr').textContent=er;if(er)return;S.user={mail:m};save();$('#fLog').reset();renderAll();go('inicio')});
+$('#forgot').addEventListener('click',()=>sheet('Recupera tu contraseña','Te enviaríamos un enlace a tu correo para crear una nueva. (Demostración: no se envía ningún correo.)',null,false));
+$('#polBack').addEventListener('click',()=>go(prevView||'bienvenida'));
+$('#logout').addEventListener('click',()=>{S.user=null;save();go('bienvenida')});
+
+/* ---------- datos compartidos: app del cliente <-> panel del equipo ---------- */
+const SH='amiga-shared-v1';
+const lsRead=()=>{try{const o=JSON.parse(localStorage.getItem(SH));if(o&&o.clientes)return o}catch(e){}return{clientes:{},gestion:{}}};
+const lsSubs=new Set();const lsFire=()=>lsSubs.forEach(f=>f());
+const lsWrite=o=>{try{localStorage.setItem(SH,JSON.stringify(o))}catch(e){}lsFire()};
+window.addEventListener('storage',e=>{if(e.key===SH)lsFire()});
+const local={
+ set(col,id,doc){const o=lsRead();o[col]=o[col]||{};o[col][id]=doc;lsWrite(o)},
+ del(col,id){const o=lsRead();if(o[col])delete o[col][id];lsWrite(o)},
+ watchDoc(col,id,cb){const f=()=>cb((lsRead()[col]||{})[id]||null);lsSubs.add(f);f();return()=>lsSubs.delete(f)},
+ watchCol(col,cb){const f=()=>cb(lsRead()[col]||{});lsSubs.add(f);f();return()=>lsSubs.delete(f)}};
+let DB=null,UID=null,CAN_ADMIN=false,online=false,chain=Promise.resolve(),pt=null,G={};
+const myId=()=>online?UID:S.cid;
+const store={
+ set(col,id,doc){if(online){chain=chain.then(()=>DB.doc(col+'/'+id).set(doc)).catch(()=>{});return chain}local.set(col,id,doc);return Promise.resolve()},
+ del(col,id){if(online)return DB.doc(col+'/'+id).delete().catch(()=>{});local.del(col,id);return Promise.resolve()},
+ watchDoc(col,id,cb){if(online)return DB.doc(col+'/'+id).onSnapshot(sn=>cb(sn.exists?sn.data():null),()=>{});return local.watchDoc(col,id,cb)},
+ watchCol(col,cb){if(online)return DB.collection(col).onSnapshot(q=>{const o={};q.docs.forEach(d=>{o[d.id]=d.data()});cb(o)},()=>{if(document.body.classList.contains('adm')){$('#aHelp').textContent='No se pudieron leer los datos: esta cuenta no tiene permiso de equipo o las reglas de la base de datos no están bien configuradas.'}});return local.watchCol(col,cb)}};
+function buildDoc(){const w=S.week.slice();w[6]=S.today;return{alias:S.alias,plan:S.premium?'Premium':'Gratis',animo:S.today,semana:w,cita:S.cita||null,alertas:(S.alertas||[]).slice(-20),phq:S.phq&&S.phq.t?{s:S.phq.s,i9:S.phq.i9,t:S.phq.t}:null,visto:Date.now()}}
+function queuePush(){if(!S.user)return;clearTimeout(pt);pt=setTimeout(()=>store.set('clientes',myId(),buildDoc()),400)}
+function removeRemote(){store.del('clientes',myId());store.del('gestion',myId())}
+function addAlert(tipo,detalle){S.alertas=S.alertas||[];S.alertas.push({id:'a'+Date.now(),tipo,detalle,t:Date.now()})}
+
+/* cliente: escucha lo que decide el equipo */
+const EST={confirmada:'Confirmada',reprogramar:'Por reprogramar',cancelada:'Cancelada'};
+function citaEstado(){return S.cita&&G&&G.citas?G.citas[String(S.cita.t)]||'pendiente':'pendiente'}
+function citaEstadoTxt(){return EST[citaEstado()]||'Por confirmar'}
+function renderCitaState(){const el=$('#citaState');if(!el)return;if(!S.cita){el.innerHTML='';return}const e=citaEstado();
+ el.innerHTML=`<div class="card" style="background:${e==='confirmada'?'var(--mint)':e==='pendiente'?'var(--butter)':'var(--sosbg)'};border:0"><h3>Tu cita: ${esc(citaEstadoTxt())}</h3><p class="sub" style="color:var(--ink)">${esc(S.cita.doc)} · ${esc(S.cita.fecha)} a las ${esc(S.cita.hora)}${e==='reprogramar'?'. Tu psicóloga pidió otro horario: elige uno nuevo abajo.':e==='pendiente'?'. El equipo de AMIGA la confirmará en breve.':''}</p></div>`}
+function applyG(g){G=g||{};renderCitaState();renderPerfil();if(!S.cita||!S.user||document.body.classList.contains('adm'))return;const e=citaEstado(),k='cita'+S.cita.t;if(e!=='pendiente'&&S.seen[k]!==e){S.seen[k]=e;try{localStorage.setItem(K,JSON.stringify(S))}catch(x){}
+ sheet(e==='confirmada'?'Tu cita está confirmada':e==='reprogramar'?'Hay que cambiar tu cita':'Tu cita fue cancelada',e==='confirmada'?`${S.cita.doc} te espera el ${S.cita.fecha} a las ${S.cita.hora}. Recibirás el enlace de videollamada 15 minutos antes.`:e==='reprogramar'?'Tu psicóloga no puede en ese horario. Entra a Psicólogo y elige otro.':'Puedes agendar una nueva cita cuando quieras.',e==='reprogramar'?[{l:'Elegir otro horario',f:()=>go('cita')},{l:'Después',g:1}]:null,e!=='cancelada')}}
+let unG=null;function watchMine(){if(unG)unG();unG=store.watchDoc('gestion',myId(),applyG)}
+
+/* panel del equipo */
+let AC={},AG={},unA=null,unAG=null;
+const ago2=t=>{if(!t)return'—';const m=Math.round((Date.now()-t)/60000);return m<1?'ahora':m<60?`hace ${m} min`:m<1440?`hace ${Math.round(m/60)} h`:`hace ${Math.round(m/1440)} d`};
+const money=n=>'$'+Number(n||0).toLocaleString('es-CO');
+function showAdmin(){document.body.classList.add('adm');if(location.hash!=='#admin')history.replaceState(null,'','#admin');
+ const deny=online&&!CAN_ADMIN;$('#aDeny').style.display=deny?'block':'none';$('#aMain').style.display=deny?'none':'block';
+ $('#aLogin').style.display=deny&&FB?'block':'none';$('#aDenyTxt').textContent=FB?'Entra con la cuenta de correo del equipo que creaste en Firebase.':'Este panel lo ven la dueña de la app y las personas con permiso de edición.';
+ $('#aMode').textContent=FB?'En vivo · Firebase':online?'En vivo · base de datos en línea':'En vivo · modo demostración';
+ $('#aHelp').textContent=FB?'Modo Firebase: los clientes usan la app desde su propio celular y sus acciones llegan aquí al instante. Usa el panel en otro dispositivo o en una ventana de incógnito, no en la misma ventana del cliente.':online?'Modo en línea: los cambios llegan desde cualquier dispositivo con sesión en Claude y permiso de colaborar en esta app.':'Modo demostración: abre la app en otra ventana de este mismo navegador (enlace «Ver la app») y verás aquí cada acción al instante. Los datos se guardan solo en este navegador.';
+ if(!deny&&!unA){unA=store.watchCol('clientes',c=>{AC=c;renderAdmin()});unAG=store.watchCol('gestion',g=>{AG=g;renderAdmin()})}renderAdmin()}
+function setG(id,patch){const cur=JSON.parse(JSON.stringify(AG[id]||{}));const n={...cur,citas:{...(cur.citas||{}),...(patch.citas||{})},atendidas:{...(cur.atendidas||{}),...(patch.atendidas||{})}};AG[id]=n;renderAdmin();store.set('gestion',id,n)}
+function renderAdmin(){if(!document.body.classList.contains('adm')||$('#aMain').style.display==='none')return;
+ const ids=Object.keys(AC).filter(id=>AC[id]&&AC[id].alias);const users=ids.map(id=>({id,...AC[id],g:AG[id]||{}})).sort((a,b)=>(b.visto||0)-(a.visto||0));
+ const alerts=[];users.forEach(u=>(u.alertas||[]).forEach(a=>alerts.push({...a,u})));alerts.sort((a,b)=>b.t-a.t);
+ const open=alerts.filter(a=>!(a.u.g.atendidas||{})[a.id]);
+ const citas=users.filter(u=>u.cita).map(u=>({u,c:u.cita,e:(u.g.citas||{})[String(u.cita.t)]||'pendiente'})).sort((a,b)=>b.c.t-a.c.t);
+ const pend=citas.filter(x=>x.e==='pendiente').length;const moods=users.filter(u=>u.animo!=null&&u.animo!==undefined);
+ const avg=moods.length?moods.reduce((s,u)=>s+u.animo,0)/moods.length:null;
+ const ingresos=citas.filter(x=>x.e==='confirmada').reduce((s,x)=>s+(x.c.precio||0),0);
+ $('#aKpis').innerHTML=[[users.length,'usuarios registrados'],[open.length,'alertas sin atender',open.length?'warn':''],[pend,'citas por confirmar'],[avg==null?'—':MOODS[Math.round(avg)].n,'ánimo promedio de hoy'],[users.filter(u=>u.plan==='Premium').length,'usuarios Premium'],[money(ingresos),'en citas confirmadas']].map(k=>`<div class="kpi ${k[2]||''}"><b>${esc(k[0])}</b><span>${k[1]}</span></div>`).join('');
+ $('#aAlN').textContent=open.length?open.length+' sin atender':'';
+ $('#aAlerts').innerHTML=alerts.length?alerts.slice(0,12).map(a=>{const ok=(a.u.g.atendidas||{})[a.id];return `<div class="arow"><span class="alert-dot ${ok?'ok':''}"></span><div class="who"><b>${esc(a.u.alias)}</b><span>${esc(a.detalle)} · ${ago2(a.t)}</span></div>${ok?'<span class="st a">Atendida</span>':`<button class="abtn" data-at="${esc(a.u.id)}|${esc(a.id)}">Marcar atendida</button>`}</div>`}).join(''):'<p class="aempty">Sin alertas. Si un usuario escribe algo de riesgo en el chat o marca la pregunta 9 del PHQ-9, aparece aquí al instante.</p>';
+ $('#aCiN').textContent=pend?pend+' por confirmar':'';
+ $('#aCitas').innerHTML=citas.length?citas.map(x=>`<div class="arow"><div class="who"><b>${esc(x.u.alias)} con ${esc(x.c.doc)}</b><span>${esc(x.c.fecha)} · ${esc(x.c.hora)} · ${money(x.c.precio)}</span></div><span class="st ${x.e==='confirmada'?'c':x.e==='pendiente'?'p':'x'}">${esc(EST[x.e]||'Por confirmar')}</span>${x.e==='pendiente'?`<button class="abtn" data-ci="${esc(x.u.id)}|${x.c.t}|confirmada">Confirmar</button><button class="abtn r" data-ci="${esc(x.u.id)}|${x.c.t}|reprogramar">Reprogramar</button>`:''}</div>`).join(''):'<p class="aempty">Aún no hay citas. Cuando un usuario agende en «Psicólogo», la verás aquí para confirmarla.</p>';
+ $('#aUsN').textContent=users.length?users.length+' en total':'';
+ $('#aUsers').innerHTML=users.length?users.map(u=>{const m=u.animo;const w=(u.semana||[]).map(v=>`<i style="height:${v==null?12:28+v*18}%;background:${v==null?'var(--line)':MOODS[v].c}"></i>`).join('');return `<tr><td><b>${esc(u.alias)}</b></td><td>${esc(u.plan||'Gratis')}</td><td>${m==null?'<span class="sub">Sin registro</span>':`<span class="mface">${face(m)}${esc(MOODS[m].n)}</span>`}</td><td class="hide"><div class="spark">${w}</div></td><td class="n">${u.phq?esc(u.phq.s)+' / 27':'—'}</td><td class="n">${ago2(u.visto)}</td></tr>`}).join(''):'<tr><td colspan="6" class="aempty">Aún no hay usuarios. Abre la app en otra ventana y crea una cuenta.</td></tr>'}
+$('#adm').addEventListener('click',e=>{const a=e.target.closest('[data-at]'),c=e.target.closest('[data-ci]');
+ if(a){const[id,aid]=a.dataset.at.split('|');setG(id,{atendidas:{[aid]:Date.now()}})}
+ if(c){const[id,t,st]=c.dataset.ci.split('|');setG(id,{citas:{[t]:st}})}});
+
+/* conexión con la base de datos en línea, si esta vista la ofrece */
+let FB=null;
+const loadJs=src=>new Promise((res,rej)=>{const e=document.createElement('script');e.src=src;e.onload=res;e.onerror=rej;document.head.appendChild(e)});
+async function connectFirebase(){const cfg=window.AMIGA_FIREBASE;if(!cfg||!cfg.apiKey||/PEGA/.test(cfg.apiKey))return false;
+ const V='https://www.gstatic.com/firebasejs/10.12.2/';await loadJs(V+'firebase-app-compat.js');await loadJs(V+'firebase-auth-compat.js');await loadJs(V+'firebase-firestore-compat.js');
+ const fb=window.firebase;fb.initializeApp(cfg);FB=fb.auth();DB=fb.firestore();
+ await new Promise(r=>{const u=FB.onAuthStateChanged(()=>{u();r()})});if(!FB.currentUser)await FB.signInAnonymously();
+ UID=FB.currentUser.uid;CAN_ADMIN=!FB.currentUser.isAnonymous;online=true;return true}
+function goOnline(){if(unA){unA();unAG();unA=unAG=null}watchMine();queuePush();if(document.body.classList.contains('adm'))showAdmin()}
+$('#aLogin').addEventListener('submit',async e=>{e.preventDefault();$('#aErr').textContent='';try{await FB.signInWithEmailAndPassword($('#aMail').value.trim(),$('#aPass').value);UID=FB.currentUser.uid;CAN_ADMIN=true;goOnline()}catch(x){$('#aErr').textContent='Correo o contraseña incorrectos.'}});
+async function connect(){try{if(await connectFirebase().catch(()=>false)){goOnline();return}}catch(e){}try{if(!window.claude||typeof window.claude.use!=='function')return;const[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;
+ DB=db;UID=id;CAN_ADMIN=!!(await user.canEdit().catch(()=>false));online=true;
+ if(unA){unA();unAG();unA=unAG=null}watchMine();queuePush();if(document.body.classList.contains('adm'))showAdmin()}catch(e){}}
+
+function renderAll(){renderCitaState();renderHome();renderDiary();renderChat();renderTest();renderCita();renderPlanes();renderCrisis();renderPerfil()}
+const tick=()=>{const d=new Date();$('#clock').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};tick();setInterval(tick,30000);
+renderAll();watchMine();go(location.hash.slice(1)||(S.user?'inicio':'bienvenida'));connect();
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}</script>
+</body>
+</html>

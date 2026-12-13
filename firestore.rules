@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Cambia UID_DEL_EQUIPO por el UID de la cuenta de correo del equipo (paso 4 de FIREBASE.md).
+    // Para varias personas del equipo: ['UID_1', 'UID_2']
+    function esEquipo() {
+      return request.auth != null && request.auth.uid in ['DdZ1odu9euhDQgx8xdG8LYLlptq1'];
+    }
+    function esDueno(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Lo que cada cliente comparte: alias, ánimo, cita, alertas y PHQ-9 (nunca el diario ni el chat).
+    match /clientes/{uid} {
+      allow read: if esEquipo() || esDueno(uid);
+      allow write: if esDueno(uid);
+    }
+
+    // Lo que decide el equipo: citas confirmadas y alertas atendidas. El cliente solo lo lee.
+    match /gestion/{uid} {
+      allow read: if esEquipo() || esDueno(uid);
+      allow write: if esEquipo();
+    }
+  }
+}
