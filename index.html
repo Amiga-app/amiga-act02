@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AMIGA</title>
+<title>AMIGA – Una amiga que te escucha</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#f3f4f6">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -11,6 +11,18 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="AMIGA">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AMIGA">
+<meta property="og:title" content="AMIGA – Una amiga que te escucha">
+<meta property="og:description" content="Acompañamiento emocional con inteligencia artificial y conexión con psicólogos en Colombia.">
+<meta property="og:url" content="https://amiga-app.github.io/amiga-act02/">
+<meta property="og:image" content="https://amiga-app.github.io/amiga-act02/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_CO">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://amiga-app.github.io/amiga-act02/">
+<meta name="description" content="AMIGA es una app de acompañamiento emocional: registra tu ánimo, respira con videos guiados y sonidos relajantes, conversa con una IA y conoce la ruta para hablar con un psicólogo. Hecha en Colombia.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -76,6 +88,8 @@ button{cursor:pointer}
 <symbol id="i-back" viewBox="0 0 24 24"><path class="ic" d="M15 5l-7 7 7 7"/></symbol>
 <symbol id="i-moon" viewBox="0 0 24 24"><path class="ic" d="M19 14A8 8 0 0 1 10 5a7 7 0 1 0 9 9z"/></symbol>
 <symbol id="i-wind" viewBox="0 0 24 24"><path class="ic" d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3"/></symbol>
+<symbol id="av-m" viewBox="0 0 120 120"><circle cx="60" cy="60" r="60" fill="var(--lila)"/><path d="M33 52c-6 24-2 46-10 60h74c-8-14-4-36-10-60z" fill="#4a3226"/><path d="M18 120c2-22 19-33 42-33s40 11 42 33z" fill="#8fcfc0"/><path d="M44 92c5 5 10 7 16 7s11-2 16-7" fill="none" stroke="#6fb8a6" stroke-width="3" stroke-linecap="round"/><rect x="52" y="68" width="16" height="22" rx="7" fill="#d29a76"/><ellipse cx="60" cy="53" rx="22" ry="25" fill="#e7b48f"/><path d="M37 54c-1-20 9-31 23-31s25 10 24 30c-5-9-13-15-24-15-9 0-17 5-23 16z" fill="#4a3226"/><path d="M38 50c-3 14-2 26-6 34 6 0 10-6 10-14z" fill="#4a3226"/><path d="M82 50c3 14 2 26 6 34-6 0-10-6-10-14z" fill="#4a3226"/><circle cx="38" cy="62" r="2.4" fill="#f6cf8a"/><circle cx="82" cy="62" r="2.4" fill="#f6cf8a"/><path d="M49 56q3.5 3 7 0M64 56q3.5 3 7 0" fill="none" stroke="#3b2a22" stroke-width="2" stroke-linecap="round"/><circle cx="47" cy="63" r="4" fill="#f2a49a" opacity=".45"/><circle cx="73" cy="63" r="4" fill="#f2a49a" opacity=".45"/><path d="M54 67q6 5 12 0" fill="none" stroke="#3b2a22" stroke-width="2" stroke-linecap="round"/><path d="M60 110s-6-3.6-6-7.4a3.3 3.3 0 0 1 6-1.8 3.3 3.3 0 0 1 6 1.8c0 3.8-6 7.4-6 7.4z" fill="#2b6f80"/></symbol>
+<symbol id="av-h" viewBox="0 0 120 120"><circle cx="60" cy="60" r="60" fill="var(--sky)"/><path d="M18 120c2-22 19-33 42-33s40 11 42 33z" fill="#7fb3c9"/><path d="M49 88l11 13 11-13" fill="#e2edf5" stroke="#e2edf5" stroke-width="2" stroke-linejoin="round"/><rect x="52" y="68" width="16" height="22" rx="7" fill="#c48b66"/><circle cx="38" cy="56" r="4.5" fill="#d6a07b"/><circle cx="82" cy="56" r="4.5" fill="#d6a07b"/><ellipse cx="60" cy="53" rx="22" ry="25" fill="#dda57f"/><path d="M39 63c2 12 10 19 21 19s19-7 21-19c-5 7-12 10-21 10s-16-3-21-10z" fill="#2e2520" opacity=".28"/><path d="M38 50c-2-17 8-27 22-27s25 9 22 27c-3-8-10-13-22-13-11 0-18 5-22 13z" fill="#2e2520"/><path d="M47 50h8M65 50h8" stroke="#2e2520" stroke-width="2.4" stroke-linecap="round"/><path d="M49 57q3.5 3 7 0M64 57q3.5 3 7 0" fill="none" stroke="#2e2520" stroke-width="2" stroke-linecap="round"/><path d="M54 68q6 4.5 12 0" fill="none" stroke="#2e2520" stroke-width="2" stroke-linecap="round"/><path d="M78 108s-6-3.6-6-7.4a3.3 3.3 0 0 1 6-1.8 3.3 3.3 0 0 1 6 1.8c0 3.8-6 7.4-6 7.4z" fill="#2b6f80"/></symbol>
 <symbol id="logo" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="var(--mint)"/><path d="M16 24s-7-4.2-7-9.2A3.8 3.8 0 0 1 16 12.6a3.8 3.8 0 0 1 7 2.2C23 19.8 16 24 16 24z" fill="var(--deep)"/><circle cx="23.5" cy="9" r="3" fill="#a9cfe0"/></symbol>
 </svg>
 
@@ -128,7 +142,7 @@ textarea{min-height:84px;resize:vertical}
 </style>
 
 <section class="view" id="v-inicio">
-  <div class="hello"><h2 id="greet">Hola, Vale</h2><p>Está bien no tener todo resuelto. ¿Cómo llegas hoy?</p></div>
+  <div class="hello" style="display:flex;gap:14px;align-items:center"><span class="myav" style="width:64px;height:64px"></span><div><h2 id="greet">Hola, Vale</h2><p id="hsub">Está bien no tener todo resuelto. ¿Cómo llegas hoy?</p></div></div>
   <button class="msgbar" id="msgBar" data-go="mensajes" hidden><svg><use href="#i-chat"/></svg><span id="msgBarTxt">Tienes un mensaje del equipo AMIGA</span><b>Ver</b></button>
   <div class="card">
     <h3>Registro de hoy</h3>
@@ -189,7 +203,7 @@ textarea{min-height:84px;resize:vertical}
 .typing{color:var(--mut);font-size:14px}
 </style>
 <section class="view" id="v-chat">
-  <div class="hd"><h2>AMIGA</h2><span class="pill" style="background:var(--lila)">Asistente IA</span></div>
+  <div class="hd"><span class="myav" style="width:46px;height:46px"></span><h2 id="chatName">Tu amiga</h2><span class="pill" style="background:var(--lila)">Asistente IA</span></div>
   <div class="disc"><svg><use href="#i-lock"/></svg><span>Soy una inteligencia artificial de acompañamiento, no una psicóloga. Si hay riesgo para tu vida, te conecto con la línea 106 y un profesional.</span></div>
   <div class="msgs" id="msgs" aria-live="polite"></div>
   <div class="sugs" id="sugs"></div>
@@ -198,6 +212,15 @@ textarea{min-height:84px;resize:vertical}
 
 <style>
 .breath{display:grid;place-items:center;height:290px;position:relative}
+.sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.snd{border:1.5px solid var(--line);background:var(--app);border-radius:18px;padding:12px;text-align:left;min-height:96px;color:var(--ink);display:flex;flex-direction:column;gap:2px}
+.snd svg{width:26px;height:26px;color:var(--deep);margin-bottom:4px}
+.snd b{font-family:Poppins;font-weight:600;font-size:15px}
+.snd span{font-size:13px;color:var(--mut)}
+.snd[aria-pressed=true]{background:var(--mint);border-color:var(--deep)}
+.snd[aria-pressed=true] b::after{content:" · sonando";font-family:Inter;font-weight:500;font-size:12px;color:var(--deep)}
+.sctl{display:flex;align-items:center;gap:12px;margin-top:14px}
+.sctl input{flex:1;accent-color:var(--deep);height:32px}
 .orb{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffff,var(--mint) 45%,#a9dcc6);background:radial-gradient(circle at 35% 30%,light-dark(#ffffff,#3c6b74),var(--mint) 45%,light-dark(#a9dcc6,#2f6050));box-shadow:0 0 0 18px color-mix(in srgb,var(--mint) 55%,transparent),0 0 0 40px color-mix(in srgb,var(--sky) 45%,transparent);transition:transform 4s ease-in-out}
 .orb.big{transform:scale(1.7)}
 .phase{position:absolute;font-family:Poppins;font-weight:600;font-size:20px;color:var(--ink)}
@@ -215,6 +238,26 @@ textarea{min-height:84px;resize:vertical}
   <div class="breath"><div class="orb" id="orb"></div><div class="phase" id="phase">Listo</div></div>
   <p class="secs" id="secs">Ciclo 0 de 10</p>
   <button class="btn" id="bStart" style="margin-top:10px">Empezar</button>
+  <div class="card">
+    <h3>Videos guiados</h3>
+    <p class="sub">Ejercicios con voz, subtítulos y música suave. Ponte cómodo y dale play.</p>
+    <div id="vlist" style="margin-top:6px"></div>
+  </div>
+  <div class="card" id="sounds">
+    <h3>Sonidos para relajarte</h3>
+    <p class="sub">Úsalos solos o mientras respiras. Funcionan sin internet.</p>
+    <div class="sgrid">
+      <button class="snd" data-snd="lluvia" aria-pressed="false"><svg viewBox="0 0 24 24"><path class="ic" d="M7 15a4 4 0 0 1 .6-8A5 5 0 0 1 17 8a3.5 3.5 0 0 1 0 7M9 18l-1 2M13 18l-1 2M17 18l-1 2"/></svg><b>Lluvia</b><span>Suave y constante</span></button>
+      <button class="snd" data-snd="olas" aria-pressed="false"><svg viewBox="0 0 24 24"><path class="ic" d="M3 10c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg><b>Olas del mar</b><span>Al ritmo de tu respiración</span></button>
+      <button class="snd" data-snd="viento" aria-pressed="false"><svg><use href="#i-wind"/></svg><b>Viento en el bosque</b><span>Aire que va y viene</span></button>
+      <button class="snd" data-snd="melodia" aria-pressed="false"><svg viewBox="0 0 24 24"><path class="ic" d="M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"/></svg><b>Melodía calma</b><span>Notas lentas de piano suave</span></button>
+    </div>
+    <div class="sctl">
+      <label for="vol" class="sub">Volumen</label><input type="range" id="vol" min="0" max="100" value="60">
+    </div>
+    <div class="chips" id="stimer" role="group" aria-label="Apagar en"><span class="sub" style="align-self:center">Apagar en</span><button class="chip" data-min="10">10 min</button><button class="chip on" data-min="20">20 min</button><button class="chip" data-min="30">30 min</button><button class="chip" data-min="0">Sin límite</button></div>
+    <p class="sub" id="sState" aria-live="polite" style="margin-top:10px">Toca un sonido para empezar.</p>
+  </div>
   <div class="card">
     <h3>Aprende</h3>
     <div class="les"><div class="dot" style="background:var(--lila)"><svg><use href="#i-moon"/></svg></div><div><b>Dormir mejor con ánimo bajo</b><span>Lectura de 4 min</span></div></div>
@@ -265,7 +308,7 @@ textarea{min-height:84px;resize:vertical}
   <h3 style="margin-top:16px;font-size:16px">Hora</h3><div class="slots" id="slots"></div>
   <div class="total"><span class="sub" id="priceNote">Precio por sesión</span><b id="price">$80.000</b></div>
   <button class="btn" id="book">Confirmar cita</button>
-  <p class="sample">Psicólogos y horarios de ejemplo para la demostración.</p>
+  <p class="sample">Agenda en fase de lanzamiento: la teleconsulta estará disponible próximamente.</p>
 </section>
 
 <style>
@@ -347,6 +390,57 @@ textarea{min-height:84px;resize:vertical}
 .m.t i{font-style:normal;font-weight:600;display:block;font-size:13px;margin-bottom:2px;color:var(--deep)}
 .tempty{color:var(--mut);font-size:15px;text-align:center;padding:24px 10px}
 </style>
+<style>
+.vitem{display:flex;gap:12px;align-items:center;width:100%;border:0;background:none;padding:10px 0;border-top:1px solid var(--line);text-align:left;color:var(--ink);min-height:64px}
+.vitem:first-child{border-top:0}
+.vthumb{width:64px;height:48px;border-radius:12px;display:grid;place-items:center;flex:none;position:relative}
+.vthumb svg{width:22px;height:22px;color:var(--deep)}
+.vitem b{display:block;font-size:15px}.vitem span{font-size:13px;color:var(--mut)}
+.player{border-radius:24px;overflow:hidden;background:var(--card);border:1px solid var(--line);margin-top:6px}
+.scene{position:relative;aspect-ratio:4/3;overflow:hidden}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.cap{position:absolute;left:12px;right:12px;bottom:12px;background:color-mix(in srgb,var(--card) 88%,transparent);border-radius:16px;padding:10px 14px;font-family:Poppins;font-weight:500;font-size:16px;line-height:1.35;color:var(--ink);min-height:48px}
+.sunp{transform-origin:200px 120px;animation:sunp 8s ease-in-out infinite}
+.cl1{animation:drift 26s linear infinite}.cl2{animation:drift 34s linear infinite reverse}
+@keyframes sunp{50%{transform:scale(1.18)}}
+@keyframes drift{from{transform:translateX(-40px)}to{transform:translateX(40px)}}
+.paused .sunp,.paused .cl1,.paused .cl2{animation-play-state:paused}
+.pbar{height:6px;background:var(--line)}.pbar i{display:block;height:100%;width:0;background:var(--deep);transition:width .25s linear}
+.pctl{display:flex;align-items:center;gap:10px;padding:12px 14px;flex-wrap:wrap}
+.pbtn{width:52px;height:52px;border-radius:50%;border:0;background:var(--deep);color:light-dark(#fff,#10262c);display:grid;place-items:center;flex:none}
+.pbtn svg{width:24px;height:24px}
+.ptime{font-size:14px;color:var(--mut);white-space:nowrap;margin-right:auto;font-variant-numeric:tabular-nums}
+.tog{border:1.5px solid var(--line);background:var(--app);border-radius:18px;min-height:40px;padding:0 12px;font-size:14px}
+.tog[aria-pressed=true]{background:var(--mint);border-color:var(--deep);font-weight:600}
+</style>
+<section class="view" id="v-video">
+  <div class="hd"><button class="backb" data-go="bienestar" aria-label="Volver"><svg><use href="#i-back"/></svg></button><h2 id="vTitle">Video guiado</h2></div>
+  <div class="player paused" id="player">
+    <div class="scene" id="scene">
+      <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcecf8"/><stop offset="1" stop-color="#f5f0de"/></linearGradient></defs>
+        <rect width="400" height="300" fill="url(#skyg)"/>
+        <g class="sunp"><circle cx="200" cy="120" r="46" fill="#fbe3b8"/><circle cx="200" cy="120" r="30" fill="#f6cf8a"/></g>
+        <g class="cl1" fill="#fff" opacity=".85"><ellipse cx="90" cy="70" rx="38" ry="12"/><ellipse cx="110" cy="62" rx="22" ry="12"/></g>
+        <g class="cl2" fill="#fff" opacity=".7"><ellipse cx="310" cy="90" rx="44" ry="13"/><ellipse cx="290" cy="82" rx="24" ry="12"/></g>
+        <path d="M0 210 Q100 170 200 200 T400 190 V300 H0z" fill="#cfe6da"/>
+        <path d="M0 240 Q120 205 240 235 T400 230 V300 H0z" fill="#b6d9c6"/>
+        <path d="M0 270 Q150 250 300 268 T400 262 V300 H0z" fill="#9fcbb4"/>
+      </svg>
+      <div class="cap" id="cap" aria-live="polite">Toca play para empezar.</div>
+    </div>
+    <div class="pbar"><i id="pfill"></i></div>
+    <div class="pctl">
+      <button class="pbtn" id="pplay" aria-label="Reproducir"><svg viewBox="0 0 24 24" id="picon"><path d="M8 5l12 7-12 7z" fill="currentColor"/></svg></button>
+      <button class="tog" id="prst" aria-label="Reiniciar">↺</button>
+      <span class="ptime" id="ptime">0:00 / 0:00</span>
+      <button class="tog" id="pvoz" aria-pressed="true">Voz</button>
+      <button class="tog" id="pmus" aria-pressed="true">Música</button>
+    </div>
+  </div>
+  <p class="sample">Guiones de ejemplo para el prototipo; en la versión final los revisa el equipo de psicólogos.</p>
+</section>
+
 <section class="view" id="v-mensajes">
   <div class="hd"><button class="backb" data-go="inicio" aria-label="Volver"><svg><use href="#i-back"/></svg></button><h2>Equipo AMIGA</h2></div>
   <div class="disc"><svg><use href="#i-user"/></svg><span>Aquí te responde una persona del equipo AMIGA, no la inteligencia artificial. No es un servicio de emergencias: si estás en peligro, toca «Ayuda ya».</span></div>
@@ -355,11 +449,18 @@ textarea{min-height:84px;resize:vertical}
 </section>
 
 <section class="view" id="v-perfil">
-  <div class="prof"><div class="av" id="avatar">V</div><div><h2 style="font-size:22px" id="pName">Vale</h2><span class="pill" id="pPlan">Plan gratuito</span></div></div>
+  <div class="prof"><span class="myav" style="width:64px;height:64px"></span><div class="av" id="avatar" hidden>V</div><div><h2 style="font-size:22px" id="pName">Vale</h2><span class="pill" id="pPlan">Plan gratuito</span></div></div>
   <div class="card">
     <label for="alias"><h3>Tu alias</h3></label>
     <p class="sub">No pedimos tu nombre real ni tu cédula.</p>
     <input type="text" id="alias" style="margin-top:10px" maxlength="20">
+  </div>
+  <div class="card">
+    <h3>Tu acompañante</h3>
+    <div class="avpick" role="group" aria-label="Acompañante" id="avPerfil">
+      <button type="button" class="avopt" data-av="m"><svg><use href="#av-m"/></svg><b>Una amiga</b></button>
+      <button type="button" class="avopt" data-av="h"><svg><use href="#av-h"/></svg><b>Un amigo</b></button>
+    </div>
   </div>
   <div class="card">
     <h3>Privacidad</h3>
@@ -385,8 +486,20 @@ textarea{min-height:84px;resize:vertical}
 .wpic svg{width:150px;height:150px}
 .wpic i{position:absolute;border-radius:50%;background:color-mix(in srgb,var(--card) 55%,transparent)}
 .welcome h2{font-size:30px;margin-top:22px}
+.duo{display:flex;align-items:flex-end;position:relative}
+.duo svg{width:128px;height:128px;border-radius:50%;box-shadow:0 0 0 5px var(--card)}
+.duo .a2{margin-left:-18px;transform:translateY(14px)}
+.avpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.avopt{border:2px solid var(--line);background:var(--card);border-radius:18px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink);font-size:14px;min-height:44px}
+.avopt svg{width:72px;height:72px}
+.avopt b{font-family:Poppins;font-weight:600;font-size:15px}
+.avopt[aria-pressed=true]{border-color:var(--deep);background:var(--mint)}
+.av[hidden]{display:none}
+.myav{display:inline-block;flex:none;border-radius:50%;overflow:hidden}
+.myav svg{width:100%;height:100%;display:block}
 .welcome p{color:var(--mut);margin:8px 0 0}
 .wbtns{display:grid;gap:10px;margin-top:auto;padding-top:22px}
+.proto{font-size:13px;line-height:1.45;background:var(--butter);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:14px 0 4px;text-align:left;color:var(--ink)}
 .legal{font-size:13px;color:var(--mut);text-align:center;margin-top:12px}
 .legal button,.lnk{border:0;background:none;color:var(--deep);font-weight:600;padding:0;font-size:inherit;text-decoration:underline}
 .fld{margin-top:14px}
@@ -403,13 +516,14 @@ textarea{min-height:84px;resize:vertical}
 </style>
 <section class="view" id="v-bienvenida">
   <div class="welcome">
-    <div class="wpic" aria-hidden="true"><i style="width:180px;height:180px;left:-50px;top:-40px"></i><i style="width:120px;height:120px;right:-30px;bottom:-20px"></i><svg><use href="#logo"/></svg></div>
+    <div class="wpic" aria-hidden="true"><i style="width:180px;height:180px;left:-50px;top:-40px"></i><i style="width:120px;height:120px;right:-30px;bottom:-20px"></i><div class="duo"><svg class="a1"><use href="#av-m"/></svg><svg class="a2"><use href="#av-h"/></svg></div></div>
     <h2>Una amiga que te escucha</h2>
     <p>Registra cómo te sientes, respira cuando lo necesites y habla con un psicólogo cuando quieras dar el siguiente paso.</p>
     <div class="wbtns">
       <button class="btn" data-go="registro">Crear mi cuenta</button>
       <button class="btn ghost" data-go="ingreso">Ya tengo cuenta</button>
     </div>
+    <p class="proto" role="note"><b>AMIGA está en fase de lanzamiento.</b> El servicio de teleconsulta con psicólogos estará disponible próximamente. AMIGA complementa, y no reemplaza, la atención profesional. En una emergencia llama a la <b>Línea 106</b> o al <b>123</b>.</p>
     <p class="legal">Al continuar aceptas la <button data-go="politica">política de uso y tratamiento de datos</button>.</p>
   </div>
 </section>
@@ -421,6 +535,10 @@ textarea{min-height:84px;resize:vertical}
     <div class="fld"><label for="rAlias">¿Cómo quieres que te llame?</label><input id="rAlias" type="text" maxlength="20" placeholder="Ej.: Vale" autocomplete="nickname"></div>
     <div class="fld"><label for="rMail">Correo electrónico</label><input id="rMail" type="email" placeholder="tucorreo@ejemplo.com" autocomplete="email"></div>
     <div class="fld"><label for="rPass">Contraseña</label><input id="rPass" type="password" placeholder="Mínimo 8 caracteres" autocomplete="new-password"><small>Usa letras y números.</small></div>
+    <div class="fld"><label>¿Quién quieres que te acompañe?</label><div class="avpick" role="group" aria-label="Acompañante">
+      <button type="button" class="avopt" data-av="m" aria-pressed="true"><svg><use href="#av-m"/></svg><b>Una amiga</b><span class="sub">Te habla en femenino</span></button>
+      <button type="button" class="avopt" data-av="h" aria-pressed="false"><svg><use href="#av-h"/></svg><b>Un amigo</b><span class="sub">Te habla en masculino</span></button>
+    </div><small>Puedes cambiarlo cuando quieras en Perfil.</small></div>
     <label class="chk"><input type="checkbox" id="rAge"><span>Tengo 18 años o más.</span></label>
     <label class="chk"><input type="checkbox" id="rPol"><span>Leí y acepto la <button type="button" class="lnk" data-go="politica">política de uso y tratamiento de datos</button>, incluido el uso de mis datos de salud para acompañarme.</span></label>
     <p class="err" id="rErr" role="alert"></p>
@@ -594,14 +712,14 @@ const def={alias:'Vale',premium:false,per:'m',week:[1,2,2,3,1,3,null],today:null
  entries:[{d:fmtDay(ago(1)),m:3,t:['Familia','Ejercicio'],x:'Salí a caminar con mi hermana. Me ayudó más de lo que pensé.'},
           {d:fmtDay(ago(2)),m:1,t:['Trabajo','Sueño'],x:'Dormí mal y en la reunión sentí que no daba más.'},
           {d:fmtDay(ago(4)),m:2,t:['Soledad'],x:'Fin de semana sin planes. Escribí aquí en vez de quedarme en la cama.'}],
- chat:[],trust:{n:'',t:''},ps:['','',''],appt:null,phq:null,user:null,cita:null,alertas:[],seen:{},mc:[],seenMsg:0,notifMsg:0,cid:'c'+Math.random().toString(36).slice(2,10)};
+ chat:[],trust:{n:'',t:''},ps:['','',''],appt:null,phq:null,user:null,cita:null,alertas:[],seen:{},mc:[],seenMsg:0,notifMsg:0,av:'m',cid:'c'+Math.random().toString(36).slice(2,10)};
 const S=Object.assign({},def,load()||{});
 
 /* navegación */
-const VIEWS=['mensajes','inicio','diario','chat','bienestar','perfil','crisis','cita','planes','test','bienvenida','registro','ingreso','politica'];
+const VIEWS=['video','mensajes','inicio','diario','chat','bienestar','perfil','crisis','cita','planes','test','bienvenida','registro','ingreso','politica'];
 const OPEN=['bienvenida','registro','ingreso','politica','crisis'];
 let prevView='bienvenida';
-function go(v){if(v==='admin'){showAdmin();return}document.body.classList.remove('adm');if(!VIEWS.includes(v))v=S.user?'inicio':'bienvenida';if(!S.user&&!OPEN.includes(v))v='bienvenida';if(S.user&&['bienvenida','registro','ingreso'].includes(v))v='inicio';const cur=($('.view.on')||{}).id;if(v==='politica'&&cur&&cur!=='v-politica')prevView=cur.slice(2);document.body.classList.toggle('noauth',!S.user);$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));$('#scr').scrollTop=0;if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);if(v==='chat')setTimeout(()=>{$('#scr').scrollTop=1e6},30);if(v==='mensajes')renderMsgs()}
+function go(v){if(v==='video'&&!VID)v='bienestar';if(v!=='video'&&typeof closeVid==='function')closeVid();if(v==='admin'){showAdmin();return}document.body.classList.remove('adm');if(!VIEWS.includes(v))v=S.user?'inicio':'bienvenida';if(!S.user&&!OPEN.includes(v))v='bienvenida';if(S.user&&['bienvenida','registro','ingreso'].includes(v))v='inicio';const cur=($('.view.on')||{}).id;if(v==='politica'&&cur&&cur!=='v-politica')prevView=cur.slice(2);document.body.classList.toggle('noauth',!S.user);$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));$('#scr').scrollTop=0;if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);if(v==='chat')setTimeout(()=>{$('#scr').scrollTop=1e6},30);if(v==='mensajes')renderMsgs()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();go(b.dataset.go)}});
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
 
@@ -636,14 +754,14 @@ const RULES=[
  [/ansi|nervio|pánico|panico|angust/i,'La ansiedad se siente en el cuerpo y es muy real. Probemos algo corto: inhala 4 segundos, sostén 4 y exhala 6. ¿Quieres que lo hagamos juntas en la sección Respira?'],
  [/dorm|sueño|insomn|cansad/i,'Dormir mal hace que todo pese más. Una rutina sencilla ayuda: misma hora para acostarte, pantallas fuera 30 minutos antes y luz baja. ¿Qué suele pasar por tu mente en la noche?'],
  [/trabaj|jefe|oficina|estudi|universidad/i,'Suena a mucha presión. ¿Qué parte te está costando más: la carga, las personas o la sensación de no ser suficiente?'],
- [/sol[oa]|nadie|aislad/i,'Sentirse solo duele. Gracias por escribirme. ¿Hay una persona, aunque sea una, a quien podrías enviarle un mensaje hoy? Puedo ayudarte a redactarlo.'],
+ [/sol[oa]|soledad|nadie|aislad/i,'Sentirse solo duele. Gracias por escribirme. ¿Hay una persona, aunque sea una, a quien podrías enviarle un mensaje hoy? Puedo ayudarte a redactarlo.'],
  [/trist|llor|vac[ií]o|sin ganas|desanim/i,'Gracias por contármelo. Cuando la tristeza dura más de dos semanas y quita las ganas de casi todo, vale la pena hablar con un profesional. ¿Hace cuánto te sientes así?'],
  [/psic[oó]log|terapia|cita|profesional/i,'Puedo ayudarte a agendar una teleconsulta con un psicólogo verificado. La sesión cuesta $80.000, o $72.000 con Premium.'],
  [/gracias|mejor|bien/i,'Me alegra leerte. Recuerda que puedes volver cuando quieras; aquí sigo.']];
-const SUGS=['Me siento ansiosa','No puedo dormir','Me siento sola','Quiero hablar con un psicólogo'];
+const SUGS=['Siento ansiedad','No puedo dormir','Me siento en soledad','Quiero hablar con un psicólogo'];
 function bubble(m){if(m.r)return `<div class="m r"><b>Tu vida importa.</b> Lo que escribiste me preocupa y quiero que hables ya con una persona. La Línea 106 atiende gratis las 24 horas. Si estás en peligro inmediato, llama al 123.<button class="btn" data-go="crisis">Ver líneas de ayuda</button></div>`;return `<div class="m ${m.u?'u':'a'}">${esc(m.x)}</div>`}
 function renderChat(){
- const base=[{x:`Hola, ${S.alias}. Soy AMIGA. Estoy aquí para escucharte, sin juicios. ¿Cómo te sientes en este momento?`}];
+ const base=[{x:`Hola, ${S.alias}. Soy ${S.av==='h'?'tu amigo':'tu amiga'} de AMIGA. Estoy aquí para escucharte, sin juicios. ¿Cómo te sientes en este momento?`}];
  $('#msgs').innerHTML=base.concat(S.chat).map(bubble).join('');
  $('#sugs').innerHTML=SUGS.map(s=>`<button class="chip" data-s="${s}">${s}</button>`).join('');
 }
@@ -659,6 +777,55 @@ $('#bStart').addEventListener('click',()=>{
  $('#bStart').textContent='Detener';let c=0;const P=[['Inhala',4000,true],['Sostén',4000,true],['Exhala',6000,false]];let k=0;
  const step=()=>{if(k===0){c++;if(c>10){$('#bStart').click();sheet('Muy bien','Completaste 10 ciclos. Nota cómo está tu cuerpo ahora.');return}$('#secs').textContent=`Ciclo ${c} de 10`}const[p,ms,big]=P[k];$('#phase').textContent=p;$('#orb').style.transitionDuration=ms+'ms';$('#orb').classList.toggle('big',big);k=(k+1)%3;bt=setTimeout(step,ms)};step();
 });
+
+/* sonidos relajantes (Web Audio, sin archivos) */
+let AUD=null,MAS=null,SND=null,sTimer=null,sTick=null,sEnd=0,sName='',sMin=20;
+function aud(){if(!AUD){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AUD=new C();MAS=AUD.createGain();MAS.gain.value=($('#vol').value/100)*0.5;MAS.connect(AUD.destination)}if(AUD.state==='suspended')AUD.resume();return AUD}
+function noise(kind){const a=AUD,n=a.sampleRate*4,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);let l=0,b0=0,b1=0,b2=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;if(kind==='brown'){l=(l+0.02*w)/1.02;d[i]=l*3.5}else{b0=0.99765*b0+w*0.099046;b1=0.963*b1+w*0.2965164;b2=0.57*b2+w*1.0526913;d[i]=(b0+b1+b2+w*0.1848)*0.11}}const src=a.createBufferSource();src.buffer=b;src.loop=true;return src}
+function lfo(freq,depth,target,base){const o=AUD.createOscillator(),g=AUD.createGain();o.frequency.value=freq;g.gain.value=depth;o.connect(g);g.connect(target);target.value=base;o.start();return o}
+function build(kind){const a=AUD,out=a.createGain(),nodes=[],timers=[];out.gain.value=0;out.connect(MAS);out.gain.linearRampToValueAtTime(1,a.currentTime+1.5);
+ if(kind==='lluvia'){const s=noise('pink'),hp=a.createBiquadFilter(),lp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=500;lp.type='lowpass';lp.frequency.value=7000;s.connect(hp);hp.connect(lp);lp.connect(out);s.start();nodes.push(s)}
+ if(kind==='olas'){const s=noise('brown'),lp=a.createBiquadFilter(),g=a.createGain();lp.type='lowpass';lp.frequency.value=700;s.connect(lp);lp.connect(g);g.connect(out);s.start();nodes.push(s,lfo(0.1,0.45,g.gain,0.55),lfo(0.1,300,lp.frequency,800))}
+ if(kind==='viento'){const s=noise('pink'),bp=a.createBiquadFilter(),g=a.createGain();bp.type='bandpass';bp.Q.value=1.2;s.connect(bp);bp.connect(g);g.connect(out);s.start();nodes.push(s,lfo(0.07,350,bp.frequency,650),lfo(0.13,0.3,g.gain,0.7))}
+ if(kind==='melodia'){const N=[261.63,293.66,329.63,392,440,523.25,587.33],dr=a.createOscillator(),dg=a.createGain();dr.type='sine';dr.frequency.value=130.81;dg.gain.value=0.06;dr.connect(dg);dg.connect(out);dr.start();nodes.push(dr);let k=0;
+  const note=()=>{const t0=a.currentTime,o=a.createOscillator(),o2=a.createOscillator(),g=a.createGain(),f=N[(k*3+(k>>1))%N.length];k++;o.type='sine';o2.type='triangle';o.frequency.value=f;o2.frequency.value=f*2;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(0.16,t0+0.05);g.gain.exponentialRampToValueAtTime(0.001,t0+4.5);const g2=a.createGain();g2.gain.value=0.15;o.connect(g);o2.connect(g2);g2.connect(g);g.connect(out);o.start(t0);o2.start(t0);o.stop(t0+4.6);o2.stop(t0+4.6)};
+  note();timers.push(setInterval(note,1900))}
+ return{out,stop(){const t=a.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(0,t+0.8);timers.forEach(clearInterval);setTimeout(()=>{nodes.forEach(n=>{try{n.stop()}catch(e){}});out.disconnect()},900)}}}
+function sFmt(ms){const x=Math.max(0,Math.ceil(ms/1000));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')}
+function sCheck(){if(!SND||!sEnd)return;const r=sEnd-Date.now();if(r<=0){stopSound('Se apagó solo después de '+sMin+' minutos.');return}$('#sState').textContent='Sonando: '+sName+' · se apaga en '+sFmt(r)+'. Toca otra vez para detener.'}
+function armTimer(){clearTimeout(sTimer);clearInterval(sTick);sEnd=0;if(!SND)return;const g=SND.h.out.gain,t=AUD.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(1,t+1);
+ if(sMin){const e=t+sMin*60;g.setValueAtTime(1,e-4);g.linearRampToValueAtTime(0,e);sEnd=Date.now()+sMin*60000;sTimer=setTimeout(sCheck,sMin*60000+50);sTick=setInterval(sCheck,1000);sCheck()}
+ else $('#sState').textContent='Sonando: '+sName+' · sin límite de tiempo. Toca otra vez para detener.'}
+document.addEventListener('visibilitychange',sCheck);window.addEventListener('focus',sCheck);
+function stopSound(msg){if(SND){SND.h.stop();SND=null}clearTimeout(sTimer);clearInterval(sTick);sEnd=0;$$('.snd').forEach(b=>b.setAttribute('aria-pressed','false'));$('#sState').textContent=msg||'Toca un sonido para empezar.'}
+$('#sounds').addEventListener('click',e=>{const b=e.target.closest('[data-snd]');if(b){const k=b.dataset.snd;if(SND&&SND.k===k){stopSound();return}if(!aud()){$('#sState').textContent='Este navegador no permite reproducir sonidos.';return}if(SND){SND.h.stop()}SND={k,h:build(k)};$$('.snd').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  sName=b.querySelector('b').textContent;armTimer()}
+ const c=e.target.closest('[data-min]');if(c){sMin=+c.dataset.min;$$('#stimer .chip').forEach(x=>x.classList.toggle('on',x===c));if(SND)armTimer()}});
+$('#vol').addEventListener('input',()=>{if(MAS)MAS.gain.setTargetAtTime(($('#vol').value/100)*0.5,AUD.currentTime,0.05)});
+
+/* videos guiados */
+const VIDS=[
+ {id:'pmr',t:'Relajación muscular progresiva',d:'4 min',c:'var(--mint)',s:[[10,'Busca un lugar cómodo. Puedes cerrar los ojos o mirar un punto fijo.'],[12,'Respira lento: inhala por la nariz… y suelta el aire despacio por la boca.'],[15,'Cierra los puños con fuerza. Siente la tensión… y ahora suéltalos.'],[15,'Nota la diferencia entre tensión y calma en tus manos.'],[15,'Sube los hombros hacia las orejas. Sostén… y déjalos caer.'],[15,'Arruga suavemente la cara, aprieta los ojos… y relaja la frente y la mandíbula.'],[15,'Aprieta el abdomen como si fueras a recibir un empujón… y suéltalo.'],[15,'Estira las piernas y apunta los pies hacia ti. Sostén… y afloja.'],[20,'Recorre tu cuerpo con la atención. Si queda tensión en algún lugar, suéltala al exhalar.'],[20,'Quédate unos momentos así, respirando tranquilo.'],[15,'Cuando quieras, mueve los dedos y abre los ojos. Lo hiciste muy bien.']]},
+ {id:'ancla',t:'Anclaje 5-4-3-2-1 para la ansiedad',d:'3 min',c:'var(--sky)',s:[[12,'Cuando la ansiedad sube, los sentidos te traen al presente. Vamos paso a paso.'],[25,'Mira a tu alrededor y nombra cinco cosas que puedes ver.'],[25,'Ahora, cuatro cosas que puedes tocar: la ropa, la silla, tus manos…'],[22,'Escucha. Identifica tres sonidos, cercanos o lejanos.'],[20,'Busca dos olores, o recuerda dos que te gusten.'],[15,'Por último, una cosa que puedas saborear.'],[15,'Respira hondo. Estás aquí, en este momento, y estás a salvo.'],[12,'Si la ansiedad no baja, puedes hablar con AMIGA o pedir ayuda a una persona.']]},
+ {id:'lugar',t:'Visualización: tu lugar seguro',d:'3 min',c:'var(--lila)',s:[[12,'Ponte cómodo y respira lento tres veces.'],[20,'Imagina un lugar donde te sientas en calma. Puede ser real o inventado.'],[20,'Mira los colores de ese lugar. ¿Qué luz hay? ¿Qué tan cálido se siente?'],[20,'Escucha sus sonidos: agua, viento, silencio…'],[20,'Siente el suelo bajo tus pies y el aire en tu piel.'],[20,'Este lugar es tuyo. Puedes volver cuando lo necesites.'],[15,'Respira hondo, guarda esta sensación y regresa poco a poco.']]}];
+let VID=null,vi=0,vt=0,vplay=false,vTick=null,vMus=null;
+const vTotal=v=>v.s.reduce((a,x)=>a+x[0],0);
+const mmss=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');
+$('#vlist').innerHTML=VIDS.map(v=>`<button class="vitem" data-vid="${v.id}"><span class="vthumb" style="background:${v.c}"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z" fill="currentColor"/></svg></span><span><b>${v.t}</b><span>${Math.ceil(vTotal(v)/60)} min · con voz y música</span></span></button>`).join('');
+$('#vlist').addEventListener('click',e=>{const b=e.target.closest('[data-vid]');if(!b)return;openVid(b.dataset.vid)});
+function speak(x){if(!$('#pvoz').getAttribute('aria-pressed').includes('true'))return;try{const S=window.speechSynthesis;if(!S)return;S.cancel();const u=new SpeechSynthesisUtterance(x);u.lang='es-CO';u.rate=0.88;u.pitch=1;const vs=S.getVoices().filter(v=>v.lang&&v.lang.startsWith('es'));if(vs.length)u.voice=vs.find(v=>/CO|MX|US|419/.test(v.lang))||vs[0];S.speak(u)}catch(e){}}
+function vElapsed(){return VID.s.slice(0,vi).reduce((a,x)=>a+x[0],0)+vt}
+function vRender(){const tot=vTotal(VID),el=Math.min(vElapsed(),tot);$('#pfill').style.width=(el/tot*100)+'%';$('#ptime').textContent=mmss(el)+' / '+mmss(tot)}
+function vStep(){$('#cap').textContent=VID.s[vi][1];speak(VID.s[vi][1])}
+function vMusic(on){if(on&&vplay&&$('#pmus').getAttribute('aria-pressed')==='true'){if(!vMus&&aud()){if(SND)stopSound();vMus=build('melodia')}}else if(vMus){vMus.stop();vMus=null}}
+function vSet(p){vplay=p;$('#player').classList.toggle('paused',!p);$('#picon').innerHTML=p?'<path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/>':'<path d="M8 5l12 7-12 7z" fill="currentColor"/>';$('#pplay').setAttribute('aria-label',p?'Pausar':'Reproducir');clearInterval(vTick);
+ if(p){vTick=setInterval(()=>{vt+=0.25;if(vt>=VID.s[vi][0]){vi++;vt=0;if(vi>=VID.s.length){vi=VID.s.length-1;vt=VID.s[vi][0];vSet(false);$('#cap').textContent='Terminaste. ¿Cómo te sientes ahora? Puedes registrarlo en Inicio.';vRender();return}vStep()}vRender()},250)}
+ else{try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}vMusic(p)}
+function openVid(id){VID=VIDS.find(v=>v.id===id);vi=0;vt=0;$('#vTitle').textContent=VID.t;$('#cap').textContent='Toca play para empezar. Dura unos '+Math.ceil(vTotal(VID)/60)+' minutos.';vRender();go('video')}
+function closeVid(){if(VID&&vplay)vSet(false);if(vMus){vMus.stop();vMus=null}}
+$('#pplay').addEventListener('click',()=>{if(!VID)return;aud();if(!vplay){if(vi===VID.s.length-1&&vt>=VID.s[vi][0]){vi=0;vt=0}vSet(true);if(vt===0)vStep()}else vSet(false)});
+$('#prst').addEventListener('click',()=>{if(!VID)return;vi=0;vt=0;vRender();if(vplay)vStep();else $('#cap').textContent='Toca play para empezar.'});
+['pvoz','pmus'].forEach(id=>$('#'+id).addEventListener('click',e=>{const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));if(id==='pmus')vMusic(on);if(id==='pvoz'&&!on){try{speechSynthesis.cancel()}catch(x){}}}));
 
 /* PHQ-9 */
 const PHQ=['Poco interés o placer en hacer las cosas','Sentirse desanimado, deprimido o sin esperanza','Problemas para dormir, o dormir demasiado','Sentirse cansado o con poca energía','Poco apetito o comer en exceso','Sentirse mal consigo mismo, o sentir que es un fracaso','Dificultad para concentrarse (leer, ver televisión)','Moverse o hablar muy lento, o estar muy inquieto','Pensamientos de que estaría mejor muerto o de hacerse daño'];
@@ -827,7 +994,11 @@ async function connect(){try{if(await connectFirebase().catch(()=>false)){goOnli
  DB=db;UID=id;CAN_ADMIN=!!(await user.canEdit().catch(()=>false));online=true;
  if(unA){unA();unAG();unA=unAG=null}watchMine();queuePush();if(document.body.classList.contains('adm'))showAdmin()}catch(e){}}
 
-function renderAll(){renderCitaState();renderHome();renderDiary();renderChat();renderTest();renderCita();renderPlanes();renderCrisis();renderPerfil()}
+/* acompañante: amiga o amigo */
+function renderAv(){const k=S.av==='h'?'h':'m';$$('.myav').forEach(e=>{e.innerHTML=`<svg aria-hidden="true"><use href="#av-${k}"/></svg>`});$$('.avopt').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.av===k)));$('#chatName').textContent=k==='h'?'Tu amigo':'Tu amiga';$('#hsub').textContent=(k==='h'?'Aquí está tu amigo. ':'Aquí está tu amiga. ')+'¿Cómo llegas hoy?'}
+document.addEventListener('click',e=>{const b=e.target.closest('.avopt');if(!b)return;S.av=b.dataset.av;if(S.user)save();else{try{localStorage.setItem(K,JSON.stringify(S))}catch(x){}}renderAv();renderChat()});
+
+function renderAll(){renderAv();renderCitaState();renderHome();renderDiary();renderChat();renderTest();renderCita();renderPlanes();renderCrisis();renderPerfil()}
 const tick=()=>{const d=new Date();$('#clock').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};tick();setInterval(tick,30000);
 renderAll();watchMine();go(location.hash.slice(1)||(S.user?'inicio':'bienvenida'));connect();
 }
