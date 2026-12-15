@@ -203,7 +203,7 @@ textarea{min-height:84px;resize:vertical}
 .typing{color:var(--mut);font-size:14px}
 </style>
 <section class="view" id="v-chat">
-  <div class="hd"><span class="myav" style="width:46px;height:46px"></span><h2 id="chatName">Tu amiga</h2><span class="pill" style="background:var(--lila)">Asistente IA</span></div>
+  <div class="hd"><button class="backb" data-go="inicio" aria-label="Volver al inicio"><svg><use href="#i-back"/></svg></button><span class="myav" style="width:46px;height:46px"></span><h2 id="chatName">Tu amiga</h2><span class="pill" style="background:var(--lila)">Asistente IA</span></div>
   <div class="disc"><svg><use href="#i-lock"/></svg><span>Soy una inteligencia artificial de acompañamiento, no una psicóloga. Si hay riesgo para tu vida, te conecto con la línea 106 y un profesional.</span></div>
   <div class="msgs" id="msgs" aria-live="polite"></div>
   <div class="sugs" id="sugs"></div>
@@ -337,7 +337,8 @@ textarea{min-height:84px;resize:vertical}
 .line .dot svg{width:22px;height:22px}
 .line b{display:block;font-size:16px}
 .line span{font-size:13px;color:var(--mut)}
-.line .num{margin-left:auto;font-family:Poppins;font-weight:700;font-size:18px;white-space:nowrap;color:var(--sos)}
+.line>div:not(.dot){flex:1;min-width:0}
+.line .num{margin-left:auto;font-family:Poppins;font-weight:700;font-size:16px;text-align:right;max-width:38%;line-height:1.25;color:var(--sos);flex:none}
 .hero-sos{background:var(--sosbg);border-radius:24px;padding:18px}
 .hero-sos h2{font-size:24px}
 .hero-sos p{margin:6px 0 0}
@@ -345,6 +346,7 @@ textarea{min-height:84px;resize:vertical}
 .plan-step i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--mint);display:grid;place-items:center;font-weight:600;font-size:14px;flex:none;margin-top:8px}
 </style>
 <section class="view" id="v-crisis">
+  <div class="hd"><button class="backb" data-go="inicio" aria-label="Volver al inicio"><svg><use href="#i-back"/></svg></button><h2>Ayuda inmediata</h2></div>
   <div class="hero-sos"><h2>No estás sola, no estás solo</h2><p>Si piensas en hacerte daño o estás en peligro, llama ahora. Las líneas son gratuitas y confidenciales.</p></div>
   <a class="line" href="tel:106"><div class="dot"><svg><use href="#i-phone"/></svg></div><div><b>Línea 106</b><span>Salud mental · 24 horas · nacional</span></div><span class="num">106</span></a>
   <a class="line" href="https://wa.me/573007548933"><div class="dot"><svg><use href="#i-chat"/></svg></div><div><b>WhatsApp Línea 106</b><span>Bogotá · escribe si no puedes hablar</span></div><span class="num">300 754 8933</span></a>
