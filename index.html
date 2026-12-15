@@ -635,6 +635,10 @@ body.adm #adm{display:block}
 .kpi span{font-size:13px;color:var(--mut)}
 .kpi.warn{border-color:var(--sos);background:var(--sosbg)}
 .kpi.warn b{color:var(--sos)}
+.mk{margin-top:16px}.mk .kpi{background:var(--app)}.mkh{font-size:15px;margin:16px 0 8px}
+.srow{display:grid;grid-template-columns:110px 1fr 70px;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.sbar{height:12px;border-radius:8px;background:var(--app);overflow:hidden}.sbar i{display:block;height:100%;background:var(--deep);border-radius:8px}
+.srow b{text-align:right;font-weight:600}
 .acols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;margin-top:16px}
 @media(max-width:860px){.acols{grid-template-columns:minmax(0,1fr)}}
 .apanel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px}
@@ -674,6 +678,7 @@ body.adm #adm{display:block}
       <form id="aLogin" style="display:none;max-width:380px" novalidate><div class="fld"><label for="aMail">Correo del equipo</label><input id="aMail" type="email" autocomplete="username"></div><div class="fld"><label for="aPass">Contraseña</label><input id="aPass" type="password" autocomplete="current-password"></div><label class="chk" style="margin-top:8px"><input type="checkbox" id="aShow"><span>Mostrar contraseña</span></label><p class="err" id="aErr" role="alert"></p><button class="btn">Entrar al panel</button></form></div>
     <div id="aMain">
       <div class="kpis" id="aKpis"></div>
+      <section class="apanel mk"><h2>Indicadores de marketing <small>crecimiento y canales</small></h2><div class="kpis" id="aMk"></div><h3 class="mkh">¿De dónde llegan?</h3><div id="aSrc"></div></section>
       <div class="acols">
         <section class="apanel"><h2>Alertas de riesgo <small id="aAlN"></small></h2><div id="aAlerts"></div></section>
         <section class="apanel"><h2>Citas <small id="aCiN"></small></h2><div id="aCitas"></div></section>
@@ -714,6 +719,11 @@ const def={alias:'Vale',premium:false,per:'m',week:[1,2,2,3,1,3,null],today:null
           {d:fmtDay(ago(4)),m:2,t:['Soledad'],x:'Fin de semana sin planes. Escribí aquí en vez de quedarme en la cama.'}],
  chat:[],trust:{n:'',t:''},ps:['','',''],appt:null,phq:null,user:null,cita:null,alertas:[],seen:{},mc:[],seenMsg:0,notifMsg:0,av:'m',cid:'c'+Math.random().toString(36).slice(2,10)};
 const S=Object.assign({},def,load()||{});
+/* indicadores de marketing: fecha de alta y canal de llegada */
+function detectOrigen(){try{const q=new URLSearchParams(location.search),v=(q.get('src')||q.get('utm_source')||'').toLowerCase(),r=(document.referrer||'').toLowerCase(),t=v||r;
+ if(/facebook|fb\b|fbclid/.test(t)||q.has('fbclid'))return'Facebook';if(/instagram|\big\b/.test(t))return'Instagram';if(/tiktok/.test(t))return'TikTok';if(/google/.test(t)||q.has('gclid'))return'Google';if(/whatsapp|wa\b/.test(t))return'WhatsApp';
+ if(v)return v.charAt(0).toUpperCase()+v.slice(1,20);if(r&&!r.includes(location.host))return'Otro sitio';return'Directo'}catch(e){return'Directo'}}
+if(!S.alta)S.alta=Date.now();if(!S.origen)S.origen=detectOrigen();
 
 /* navegación */
 const VIEWS=['video','mensajes','inicio','diario','chat','bienestar','perfil','crisis','cita','planes','test','bienvenida','registro','ingreso','politica'];
@@ -751,13 +761,25 @@ $('#saveNote').addEventListener('click',()=>{const x=$('#note').value.trim();con
 /* chat */
 const RISK=/suicid|matarme|morir|no quiero vivir|quitarme la vida|hacerme daño|cortarme|desaparecer para siempre|acabar con todo/i;
 const RULES=[
- [/ansi|nervio|pánico|panico|angust/i,'La ansiedad se siente en el cuerpo y es muy real. Probemos algo corto: inhala 4 segundos, sostén 4 y exhala 6. ¿Quieres que lo hagamos juntas en la sección Respira?'],
- [/dorm|sueño|insomn|cansad/i,'Dormir mal hace que todo pese más. Una rutina sencilla ayuda: misma hora para acostarte, pantallas fuera 30 minutos antes y luz baja. ¿Qué suele pasar por tu mente en la noche?'],
- [/trabaj|jefe|oficina|estudi|universidad/i,'Suena a mucha presión. ¿Qué parte te está costando más: la carga, las personas o la sensación de no ser suficiente?'],
- [/sol[oa]|soledad|nadie|aislad/i,'Sentirse solo duele. Gracias por escribirme. ¿Hay una persona, aunque sea una, a quien podrías enviarle un mensaje hoy? Puedo ayudarte a redactarlo.'],
- [/trist|llor|vac[ií]o|sin ganas|desanim/i,'Gracias por contármelo. Cuando la tristeza dura más de dos semanas y quita las ganas de casi todo, vale la pena hablar con un profesional. ¿Hace cuánto te sientes así?'],
- [/psic[oó]log|terapia|cita|profesional/i,'Puedo ayudarte a agendar una teleconsulta con un psicólogo verificado. La sesión cuesta $80.000, o $72.000 con Premium.'],
- [/gracias|mejor|bien/i,'Me alegra leerte. Recuerda que puedes volver cuando quieras; aquí sigo.']];
+ [/\bno\s+(me\s+siento\s+|estoy\s+|ando\s+)?(muy\s+|tan\s+)?(bien|feliz|tranquil|content)/i,['Gracias por decírmelo con sinceridad. No tienes que estar bien todo el tiempo. ¿Qué es lo que más te pesa hoy?','Te escucho. A veces no estar bien es justo lo que hay que decir en voz alta. ¿Quieres contarme qué pasó?'],'n'],
+ [/ansi|nervio|pánico|panico|angust/i,['La ansiedad se siente en el cuerpo y es muy real. Probemos algo corto: inhala 4 segundos, sostén 4 y exhala 6. ¿Quieres que lo hagamos {j} en la sección Respira?','Cuando la ansiedad aprieta, ayuda nombrar 5 cosas que ves, 4 que puedes tocar y 3 que escuchas. ¿Lo intentamos? También tienes videos guiados en Respira.'],'n'],
+ [/estr[eé]s|agobi|abrum|presi[oó]n|no doy m[aá]s/i,['Suena a que llevas mucho encima. ¿Qué es lo que más te está pesando ahora mismo?','Cuando todo se junta, ayuda escoger una sola cosa para hoy. ¿Cuál sería la más importante?'],'n'],
+ [/dorm|sueño|insomn|cansad/i,['Dormir mal hace que todo pese más. Una rutina sencilla ayuda: misma hora para acostarte, pantallas fuera 30 minutos antes y luz baja. ¿Qué suele pasar por tu mente en la noche?','En Respira tienes sonidos de lluvia y olas con temporizador para dormir. ¿Te gustaría probarlos esta noche?'],'n'],
+ [/rabia|enoj|molest|furios|frustr|ira\b/i,['Tiene sentido sentir rabia cuando algo se siente injusto. ¿Qué pasó?','La rabia suele avisar que algo importante para ti no se respetó. ¿Quieres contarme qué fue?'],'n'],
+ [/miedo|asust|temor|preocup/i,['El miedo nos quiere proteger, aunque a veces exagera. ¿Qué es lo que más te preocupa?','Gracias por contármelo. ¿Esa preocupación es por algo que ya pasó o por algo que podría pasar?'],'n'],
+ [/trabaj|jefe|oficina|estudi|universidad/i,['Suena a mucha presión. ¿Qué parte te está costando más: la carga, las personas o la sensación de no ser suficiente?'],'n'],
+ [/sol[oa]\b|soledad|nadie|aislad/i,['Sentirse solo duele. Gracias por escribirme. ¿Hay una persona, aunque sea una, a quien podrías enviarle un mensaje hoy? Puedo ayudarte a redactarlo.'],'n'],
+ [/trist|llor|vac[ií]o|sin ganas|desanim|deprim/i,['Gracias por contármelo. Cuando la tristeza dura más de dos semanas y quita las ganas de casi todo, vale la pena hablar con un profesional. ¿Hace cuánto te sientes así?'],'n'],
+ [/psic[oó]log|terapia|cita|profesional/i,['Puedo ayudarte a agendar una teleconsulta con un psicólogo verificado. La sesión cuesta $80.000, o $72.000 con Premium.'],'x'],
+ [/feliz|alegr|content[oa]|emocionad|genial|excelente|incre[ií]ble|maravillos|orgullos|tranquil|en paz|super bien|muy bien|me fue bien/i,['¡Qué alegría leer eso! 😊 ¿Qué fue lo que te hizo sentir así hoy?','¡Me encanta! Vale la pena guardar estos momentos. ¿Quieres anotarlo en tu Diario para recordarlo después?','¡Qué bonito! Cuéntame más, ¿con quién estabas o qué estabas haciendo?'],'p'],
+ [/contar(te)? (mi|como|cómo)|mi d[ií]a|te cuento|quiero contarte|quiero hablar/i,['¡Claro que sí, me encantaría escucharte! Cuéntame desde el principio: ¿cómo empezó tu día?','Aquí estoy, sin prisa. Cuéntame lo que quieras, a tu ritmo.'],'='],
+ [/^\s*(hola|buenas|buenos d[ií]as|buenas tardes|buenas noches|hey)\b/i,['¡Hola! Qué bueno que estás aquí. ¿Cómo te sientes en este momento?'],'='],
+ [/gracias/i,['Con gusto. Recuerda que puedes volver cuando quieras; aquí sigo.','Gracias a ti por confiar en mí. ¿Hay algo más que quieras contarme?'],'='],
+ [/\b(bien|mejor)\b/i,['Me alegra leerte. ¿Qué te ayudó a sentirte así?','Qué bueno. Recuerda que puedes volver cuando quieras; aquí sigo.'],'p']];
+const FOLLOW={p:['¡Qué bien! ¿Y qué más pasó?','Me alegra mucho. ¿Qué fue lo mejor de todo?','Se nota que fue especial. ¿Cómo te sientes ahora al contármelo?'],
+ n:['Te escucho. ¿Y cómo te hizo sentir eso?','Gracias por compartirlo. ¿Qué fue lo más difícil?','Entiendo. Aquí sigo, sin prisa. ¿Qué más pasó?'],
+ '=':['Te escucho. Cuéntame un poco más.','Gracias por compartirlo conmigo. ¿Qué pasó después?','Entiendo. ¿Cómo te hace sentir eso?']};
+let chatTone='=';
 const SUGS=['Siento ansiedad','No puedo dormir','Me siento en soledad','Quiero hablar con un psicólogo'];
 function bubble(m){if(m.r)return `<div class="m r"><b>Tu vida importa.</b> Lo que escribiste me preocupa y quiero que hables ya con una persona. La Línea 106 atiende gratis las 24 horas. Si estás en peligro inmediato, llama al 123.<button class="btn" data-go="crisis">Ver líneas de ayuda</button></div>`;return `<div class="m ${m.u?'u':'a'}">${esc(m.x)}</div>`}
 function renderChat(){
@@ -765,7 +787,9 @@ function renderChat(){
  $('#msgs').innerHTML=base.concat(S.chat).map(bubble).join('');
  $('#sugs').innerHTML=SUGS.map(s=>`<button class="chip" data-s="${s}">${s}</button>`).join('');
 }
-function reply(t){if(RISK.test(t))return{r:1};for(const[r,a]of RULES)if(r.test(t))return{x:a};return{x:'Te leo. Cuéntame un poco más: ¿qué pasó hoy que te hizo sentir así?'}}
+function reply(t){if(RISK.test(t))return{r:1};const last=(S.chat.filter(m=>!m.u&&m.x).slice(-1)[0]||{}).x,pick=a=>{const o=a.filter(x=>x!==last);const l=o.length?o:a;return l[Math.floor(Math.random()*l.length)].replace('{j}',S.av==='h'?'juntos':'juntas')};
+ for(const[r,a,tone]of RULES)if(r.test(t)){if(tone!=='x'&&tone!=='=')chatTone=tone;return{x:pick(a)}}
+ return{x:pick(FOLLOW[chatTone]||FOLLOW['='])}}
 function send(t){t=t.trim();if(!t)return;S.chat.push({u:1,x:t});renderChat();const ty=document.createElement('div');ty.className='typing';ty.textContent='AMIGA está escribiendo…';$('#msgs').appendChild(ty);$('#scr').scrollTop=1e6;setTimeout(()=>{const rp=reply(t);if(rp.r)addAlert('chat','Mensaje con palabras de riesgo en el chat');S.chat.push(rp);if(S.chat.length>40)S.chat=S.chat.slice(-40);save();renderChat();$('#scr').scrollTop=1e6},900)}
 $('#compose').addEventListener('submit',e=>{e.preventDefault();send($('#txt').value);$('#txt').value=''});
 $('#sugs').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)send(b.dataset.s)});
@@ -877,7 +901,7 @@ function renderCrisis(){$('#tName').value=S.trust.n;$('#tTel').value=S.trust.t;$
 /* perfil */
 function renderPerfil(){$('#alias').value=S.alias;$('#pName').textContent=S.alias;$('#avatar').textContent=(S.alias[0]||'A').toUpperCase();$('#pPlan').textContent=S.premium?'Premium':'Plan gratuito';$('#pPlan').style.background=S.premium?'var(--peach)':'var(--mint)';$('#myAppt').textContent=S.appt?S.appt+' · '+citaEstadoTxt():''}
 $('#alias').addEventListener('input',()=>{S.alias=$('#alias').value.trim()||'Amiga';save();renderPerfil();renderHome()});
-$('#wipe').addEventListener('click',()=>sheet('¿Borrar todos tus datos?','Se eliminarán tu diario, tus registros, el chat y tu plan de seguridad de este dispositivo. No se puede deshacer.',[{l:'Sí, borrar todo',f:()=>{removeRemote();try{localStorage.removeItem(K)}catch(e){}Object.assign(S,JSON.parse(JSON.stringify(def)),{week:[null,null,null,null,null,null,null],entries:[],alias:'Amiga'});renderAll();go('inicio')}},{l:'Cancelar',g:1}],false));
+$('#wipe').addEventListener('click',()=>sheet('¿Borrar todos tus datos?','Se eliminarán tu diario, tus registros, el chat y tu plan de seguridad de este dispositivo. No se puede deshacer.',[{l:'Sí, borrar todo',f:()=>{removeRemote();try{localStorage.removeItem(K)}catch(e){}Object.assign(S,JSON.parse(JSON.stringify(def)),{week:[null,null,null,null,null,null,null],entries:[],alias:'Amiga'});S.alta=Date.now();S.origen=detectOrigen();renderAll();go('inicio')}},{l:'Cancelar',g:1}],false));
 
 /* cuenta */
 const okMail=m=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m);
@@ -907,7 +931,7 @@ const store={
  del(col,id){if(online)return DB.doc(col+'/'+id).delete().catch(()=>{});local.del(col,id);return Promise.resolve()},
  watchDoc(col,id,cb){if(online)return DB.doc(col+'/'+id).onSnapshot(sn=>cb(sn.exists?sn.data():null),()=>{});return local.watchDoc(col,id,cb)},
  watchCol(col,cb){if(online)return DB.collection(col).onSnapshot(q=>{const o={};q.docs.forEach(d=>{o[d.id]=d.data()});cb(o)},()=>{if(document.body.classList.contains('adm')){$('#aHelp').textContent='No se pudieron leer los datos: esta cuenta no tiene permiso de equipo o las reglas de la base de datos no están bien configuradas.'}});return local.watchCol(col,cb)}};
-function buildDoc(){const w=S.week.slice();w[6]=S.today;return{alias:S.alias,plan:S.premium?'Premium':'Gratis',animo:S.today,semana:w,cita:S.cita||null,mc:(S.mc||[]).slice(-50),alertas:(S.alertas||[]).slice(-20),phq:S.phq&&S.phq.t?{s:S.phq.s,i9:S.phq.i9,t:S.phq.t}:null,visto:Date.now()}}
+function buildDoc(){const w=S.week.slice();w[6]=S.today;return{alias:S.alias,plan:S.premium?'Premium':'Gratis',animo:S.today,semana:w,cita:S.cita||null,mc:(S.mc||[]).slice(-50),alertas:(S.alertas||[]).slice(-20),phq:S.phq&&S.phq.t?{s:S.phq.s,i9:S.phq.i9,t:S.phq.t}:null,visto:Date.now(),alta:S.alta||Date.now(),origen:S.origen||'Directo'}}
 function queuePush(){if(!S.user)return;clearTimeout(pt);pt=setTimeout(()=>store.set('clientes',myId(),buildDoc()),400)}
 function removeRemote(){store.del('clientes',myId());store.del('gestion',myId())}
 function addAlert(tipo,detalle){S.alertas=S.alertas||[];S.alertas.push({id:'a'+Date.now(),tipo,detalle,t:Date.now()})}
@@ -960,6 +984,12 @@ function renderAdmin(){if(!document.body.classList.contains('adm')||$('#aMain').
  const sinResp=convs.filter(c=>c.th[c.th.length-1].u).length;
  const ingresos=citas.filter(x=>x.e==='confirmada').reduce((s,x)=>s+(x.c.precio||0),0);
  $('#aKpis').innerHTML=[[users.length,'usuarios registrados'],[open.length,'alertas sin atender',open.length?'warn':''],[pend,'citas por confirmar'],[avg==null?'—':MOODS[Math.round(avg)].n,'ánimo promedio de hoy'],[sinResp,'mensajes sin responder',sinResp?'warn':''],[users.filter(u=>u.plan==='Premium').length,'usuarios Premium'],[money(ingresos),'en citas confirmadas']].map(k=>`<div class="kpi ${k[2]||''}"><b>${esc(k[0])}</b><span>${k[1]}</span></div>`).join('');
+ {const now=Date.now(),D=864e5,d0=new Date().setHours(0,0,0,0),al=u=>u.alta||u.visto||now,n=users.length;
+  const elig=users.filter(u=>now-al(u)>=7*D),ret=elig.filter(u=>(u.visto||0)-al(u)>=7*D).length,prem=users.filter(u=>u.plan==='Premium').length;
+  const pct=(a,b)=>b?Math.round(a*100/b)+' %':'—';
+  $('#aMk').innerHTML=[[users.filter(u=>al(u)>=d0).length,'nuevos hoy'],[users.filter(u=>now-al(u)<7*D).length,'nuevos en 7 días'],[users.filter(u=>now-al(u)<30*D).length,'nuevos en 30 días'],[users.filter(u=>(u.visto||0)>=d0).length,'activos hoy'],[pct(ret,elig.length),'retención a 7 días'],[pct(prem,n),'conversión a Premium']].map(k=>`<div class="kpi"><b>${esc(k[0])}</b><span>${k[1]}</span></div>`).join('');
+  const cnt={};users.forEach(u=>{const o=u.origen||'Directo';cnt[o]=(cnt[o]||0)+1});const rows=Object.entries(cnt).sort((a,b)=>b[1]-a[1]),mx=rows.length?rows[0][1]:1;
+  $('#aSrc').innerHTML=rows.length?rows.map(([o,c])=>`<div class="srow"><span>${esc(o)}</span><div class="sbar"><i style="width:${Math.round(c*100/mx)}%"></i></div><b>${c} · ${pct(c,n)}</b></div>`).join(''):'<p class="sub">Aún no hay usuarios.</p>'};
  $('#aAlN').textContent=open.length?open.length+' sin atender':'';
  $('#aAlerts').innerHTML=alerts.length?alerts.slice(0,12).map(a=>{const ok=(a.u.g.atendidas||{})[a.id];return `<div class="arow"><span class="alert-dot ${ok?'ok':''}"></span><div class="who"><b>${esc(a.u.alias)}</b><span>${esc(a.detalle)} · ${ago2(a.t)}</span></div>${ok?'<span class="st a">Atendida</span>':`<button class="abtn" data-at="${esc(a.u.id)}|${esc(a.id)}">Marcar atendida</button>`}</div>`}).join(''):'<p class="aempty">Sin alertas. Si un usuario escribe algo de riesgo en el chat o marca la pregunta 9 del PHQ-9, aparece aquí al instante.</p>';
  $('#aCiN').textContent=pend?pend+' por confirmar':'';
