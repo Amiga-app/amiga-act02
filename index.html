@@ -721,6 +721,9 @@ const def={alias:'Vale',premium:false,per:'m',week:[1,2,2,3,1,3,null],today:null
           {d:fmtDay(ago(4)),m:2,t:['Soledad'],x:'Fin de semana sin planes. Escribí aquí en vez de quedarme en la cama.'}],
  chat:[],trust:{n:'',t:''},ps:['','',''],appt:null,phq:null,user:null,cita:null,alertas:[],seen:{},mc:[],seenMsg:0,notifMsg:0,av:'m',cid:'c'+Math.random().toString(36).slice(2,10)};
 const S=Object.assign({},def,load()||{});
+const KA='amiga-alias-v1';
+function rememberAlias(m,a){try{const o=JSON.parse(localStorage.getItem(KA)||'{}');o[m.toLowerCase()]=a;localStorage.setItem(KA,JSON.stringify(o))}catch(e){}}
+function aliasFor(m){try{const o=JSON.parse(localStorage.getItem(KA)||'{}'),v=o[m.toLowerCase()];if(v)return v}catch(e){}const n=(m.split('@')[0]||'').replace(/[._\-\d]+/g,' ').trim().split(' ')[0]||'Amiga';return n.charAt(0).toUpperCase()+n.slice(1,20)}
 /* indicadores de marketing: fecha de alta y canal de llegada */
 function detectOrigen(){try{const q=new URLSearchParams(location.search),v=(q.get('src')||q.get('utm_source')||'').toLowerCase(),r=(document.referrer||'').toLowerCase(),t=v||r;
  if(/facebook|fb\b|fbclid/.test(t)||q.has('fbclid'))return'Facebook';if(/instagram|\big\b/.test(t))return'Instagram';if(/tiktok/.test(t))return'TikTok';if(/google/.test(t)||q.has('gclid'))return'Google';if(/whatsapp|wa\b/.test(t))return'WhatsApp';
@@ -902,15 +905,15 @@ function renderCrisis(){$('#tName').value=S.trust.n;$('#tTel').value=S.trust.t;$
 
 /* perfil */
 function renderPerfil(){$('#alias').value=S.alias;$('#pName').textContent=S.alias;$('#avatar').textContent=(S.alias[0]||'A').toUpperCase();$('#pPlan').textContent=S.premium?'Premium':'Plan gratuito';$('#pPlan').style.background=S.premium?'var(--peach)':'var(--mint)';$('#myAppt').textContent=S.appt?S.appt+' · '+citaEstadoTxt():''}
-$('#alias').addEventListener('input',()=>{S.alias=$('#alias').value.trim()||'Amiga';save();renderPerfil();renderHome()});
+$('#alias').addEventListener('input',()=>{S.alias=$('#alias').value.trim()||'Amiga';if(S.user)rememberAlias(S.user.mail,S.alias);save();renderPerfil();renderHome()});
 $('#wipe').addEventListener('click',()=>sheet('¿Borrar todos tus datos?','Se eliminarán tu diario, tus registros, el chat y tu plan de seguridad de este dispositivo. No se puede deshacer.',[{l:'Sí, borrar todo',f:()=>{removeRemote();try{localStorage.removeItem(K)}catch(e){}Object.assign(S,JSON.parse(JSON.stringify(def)),{week:[null,null,null,null,null,null,null],entries:[],alias:'Amiga'});S.alta=Date.now();S.origen=detectOrigen();renderAll();go('inicio')}},{l:'Cancelar',g:1}],false));
 
 /* cuenta */
 const okMail=m=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m);
 $('#fReg').addEventListener('submit',e=>{e.preventDefault();const a=$('#rAlias').value.trim(),m=$('#rMail').value.trim(),p=$('#rPass').value;let er='';
  if(!a)er='Escribe un alias.';else if(!okMail(m))er='Revisa tu correo.';else if(p.length<8||!/\d/.test(p)||!/[a-zA-Z]/.test(p))er='La contraseña debe tener 8 caracteres, con letras y números.';else if(!$('#rAge').checked)er='AMIGA es para personas mayores de 18 años.';else if(!$('#rPol').checked)er='Para continuar debes aceptar la política de datos.';
- $('#rErr').textContent=er;if(er)return;S.user={mail:m};S.alias=a;save();$('#fReg').reset();renderAll();go('inicio');sheet('Bienvenida, '+a,'Tu cuenta está lista. Empieza contándonos cómo llegas hoy.')});
-$('#fLog').addEventListener('submit',e=>{e.preventDefault();const m=$('#lMail').value.trim(),p=$('#lPass').value;let er='';if(!okMail(m))er='Revisa tu correo.';else if(p.length<8)er='La contraseña tiene al menos 8 caracteres.';$('#lErr').textContent=er;if(er)return;S.user={mail:m};save();$('#fLog').reset();renderAll();go('inicio')});
+ $('#rErr').textContent=er;if(er)return;S.user={mail:m};S.alias=a;rememberAlias(m,a);save();$('#fReg').reset();renderAll();go('inicio');sheet('Bienvenida, '+a,'Tu cuenta está lista. Empieza contándonos cómo llegas hoy.')});
+$('#fLog').addEventListener('submit',e=>{e.preventDefault();const m=$('#lMail').value.trim(),p=$('#lPass').value;let er='';if(!okMail(m))er='Revisa tu correo.';else if(p.length<8)er='La contraseña tiene al menos 8 caracteres.';$('#lErr').textContent=er;if(er)return;S.user={mail:m};S.alias=aliasFor(m);save();$('#fLog').reset();renderAll();go('inicio')});
 $('#forgot').addEventListener('click',()=>sheet('Recupera tu contraseña','Te enviaríamos un enlace a tu correo para crear una nueva. (Demostración: no se envía ningún correo.)',null,false));
 $('#polBack').addEventListener('click',()=>go(prevView||'bienvenida'));
 $('#logout').addEventListener('click',()=>{S.user=null;save();go('bienvenida')});

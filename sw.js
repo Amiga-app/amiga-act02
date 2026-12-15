@@ -1,5 +1,5 @@
 // AMIGA: guarda la app para que abra sin internet (incluida la pantalla de crisis)
-const CACHE = 'amiga-v13';
+const CACHE = 'amiga-v14';
 const SHELL = ['./', './index.html', './firebase-config.js', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
