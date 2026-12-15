@@ -129,6 +129,7 @@ textarea{min-height:84px;resize:vertical}
 
 <section class="view" id="v-inicio">
   <div class="hello"><h2 id="greet">Hola, Vale</h2><p>Está bien no tener todo resuelto. ¿Cómo llegas hoy?</p></div>
+  <button class="msgbar" id="msgBar" data-go="mensajes" hidden><svg><use href="#i-chat"/></svg><span id="msgBarTxt">Tienes un mensaje del equipo AMIGA</span><b>Ver</b></button>
   <div class="card">
     <h3>Registro de hoy</h3>
     <div class="moods" id="moodsHome"></div>
@@ -335,6 +336,24 @@ textarea{min-height:84px;resize:vertical}
 .link svg{width:22px;height:22px;color:var(--deep)}
 .danger{color:var(--sos);background:none;border:1.5px solid var(--sos)}
 </style>
+<style>
+.msgbar{display:flex;align-items:center;gap:10px;width:100%;margin-top:14px;border:0;border-radius:18px;background:var(--lila);padding:12px 14px;text-align:left;min-height:52px;color:var(--ink);font-size:15px}
+.msgbar svg{width:22px;height:22px;color:var(--deep);flex:none}
+.msgbar span{flex:1}
+.msgbar b{color:var(--deep);white-space:nowrap}
+.msgbar[hidden]{display:none}
+.m small{display:block;font-size:12px;opacity:.75;margin-top:4px}
+.m.t{background:var(--mint);border:0;border-bottom-left-radius:6px}
+.m.t i{font-style:normal;font-weight:600;display:block;font-size:13px;margin-bottom:2px;color:var(--deep)}
+.tempty{color:var(--mut);font-size:15px;text-align:center;padding:24px 10px}
+</style>
+<section class="view" id="v-mensajes">
+  <div class="hd"><button class="backb" data-go="inicio" aria-label="Volver"><svg><use href="#i-back"/></svg></button><h2>Equipo AMIGA</h2></div>
+  <div class="disc"><svg><use href="#i-user"/></svg><span>Aquí te responde una persona del equipo AMIGA, no la inteligencia artificial. No es un servicio de emergencias: si estás en peligro, toca «Ayuda ya».</span></div>
+  <div class="msgs" id="tmsgs" aria-live="polite"></div>
+  <form class="compose" id="tcompose"><label for="ttxt" style="position:absolute;left:-9999px">Mensaje para el equipo</label><input type="text" id="ttxt" placeholder="Escribe al equipo AMIGA…" autocomplete="off" maxlength="600"><button aria-label="Enviar"><svg><use href="#i-send"/></svg></button></form>
+</section>
+
 <section class="view" id="v-perfil">
   <div class="prof"><div class="av" id="avatar">V</div><div><h2 style="font-size:22px" id="pName">Vale</h2><span class="pill" id="pPlan">Plan gratuito</span></div></div>
   <div class="card">
@@ -352,6 +371,7 @@ textarea{min-height:84px;resize:vertical}
     <button class="link" data-go="planes" style="border-top:0"><svg><use href="#i-star"/></svg>Planes y suscripción</button>
     <button class="link" data-go="cita"><svg><use href="#i-cal"/></svg>Mis citas<span class="sub" id="myAppt" style="margin-left:auto"></span></button>
     <button class="link" data-go="test"><svg><use href="#i-clip"/></svg>Tamizaje PHQ-9</button>
+    <button class="link" data-go="mensajes"><svg><use href="#i-chat"/></svg>Mensajes con el equipo<span class="sub" id="msgN" style="margin-left:auto"></span></button>
     <button class="link" data-go="crisis"><svg><use href="#i-heart"/></svg>Plan de seguridad</button>
   </div>
   <p class="sub" style="margin-top:14px">Tus datos de salud se cifran y se tratan según la Ley 1581 de 2012. AMIGA acompaña; no diagnostica ni reemplaza la atención clínica.</p>
@@ -429,7 +449,7 @@ textarea{min-height:84px;resize:vertical}
     <h3>1. Qué es AMIGA</h3>
     <p>Una app de acompañamiento emocional. No diagnostica ni reemplaza la atención de un profesional de la salud. En una emergencia llama a la Línea 106 o al 123.</p>
     <h3>2. Qué datos recogemos</h3>
-    <ul><li>De cuenta: alias, correo y contraseña cifrada.</li><li>Sensibles de salud: registros de ánimo, diario, respuestas del PHQ-9 y conversaciones con la asistente.</li><li>De pago: los procesa una pasarela certificada; AMIGA no guarda números de tarjeta.</li></ul>
+    <ul><li>De cuenta: alias, correo y contraseña cifrada.</li><li>Sensibles de salud: registros de ánimo, diario, respuestas del PHQ-9 y conversaciones con la asistente. El diario y el chat con la asistente no los ve el equipo.</li><li>Mensajes al equipo: lo que escribes en «Mensajes con el equipo» lo leen las personas del equipo AMIGA para responderte.</li><li>De pago: los procesa una pasarela certificada; AMIGA no guarda números de tarjeta.</li></ul>
     <h3>3. Para qué los usamos</h3>
     <p>Para mostrarte tu progreso, personalizar ejercicios, detectar señales de riesgo y conectarte con ayuda, y para agendar tus teleconsultas. Nunca vendemos tus datos ni los usamos para publicidad.</p>
     <h3>4. Datos sensibles</h3>
@@ -468,6 +488,18 @@ textarea{min-height:84px;resize:vertical}
 
 <style>
 #adm{display:none;min-height:100%;background:var(--bg)}
+.mwrap{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:16px;margin-top:10px}
+@media(max-width:760px){.mwrap{grid-template-columns:minmax(0,1fr)}}
+.mlist{display:flex;flex-direction:column;gap:6px;max-height:420px;overflow-y:auto}
+.conv{border:1.5px solid var(--line);background:var(--app);border-radius:14px;padding:10px 12px;text-align:left;min-height:56px;color:var(--ink)}
+.conv.on{border-color:var(--deep);background:var(--sky)}
+.conv b{display:flex;justify-content:space-between;gap:8px}
+.conv span{display:block;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mthread{display:flex;flex-direction:column;min-height:260px}
+.mthread .msgs{flex:1;max-height:360px;overflow-y:auto;padding:4px 2px}
+.mreply{display:flex;gap:10px;align-items:flex-end;margin-top:10px}
+.mreply textarea{flex:1;min-height:52px;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font-size:16px;background:var(--app);resize:vertical}
+.mreply[hidden]{display:none}
 body.adm .stage{display:none}
 body.adm #adm{display:block}
 .ahead{background:linear-gradient(150deg,var(--mint),var(--sky) 60%,var(--lila));padding:24px max(4vw,16px) 22px}
@@ -516,7 +548,7 @@ body.adm #adm{display:block}
 </style>
 <div id="adm" aria-label="Panel del equipo AMIGA">
   <header class="ahead"><div class="in">
-    <div><h1>Panel del equipo AMIGA</h1><p>Lo que pasa en la app, en vivo: alertas de riesgo, citas por confirmar y el ánimo de cada usuario. No muestra diarios ni conversaciones.</p></div>
+    <div><h1>Panel del equipo AMIGA</h1><p>Lo que pasa en la app, en vivo: alertas, citas, ánimo y los mensajes que cada usuario envía al equipo. No muestra el diario ni el chat con la IA.</p></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="live" id="aLive"><i></i><span id="aMode">Conectando…</span></span><a class="abtn g" href="#inicio" style="display:inline-flex;align-items:center;text-decoration:none">Ver la app</a></div>
   </div></header>
   <div class="abody">
@@ -528,7 +560,12 @@ body.adm #adm{display:block}
         <section class="apanel"><h2>Alertas de riesgo <small id="aAlN"></small></h2><div id="aAlerts"></div></section>
         <section class="apanel"><h2>Citas <small id="aCiN"></small></h2><div id="aCitas"></div></section>
       </div>
-      <section class="apanel" style="margin-top:16px"><h2>Usuarios <small id="aUsN"></small></h2><div style="overflow-x:auto"><table class="utable"><thead><tr><th>Alias</th><th>Plan</th><th>Ánimo hoy</th><th>Últimos 7 días</th><th>PHQ-9</th><th>Última actividad</th></tr></thead><tbody id="aUsers"></tbody></table></div></section>
+      <section class="apanel" style="margin-top:16px"><h2>Mensajes <small id="aMsN"></small></h2>
+        <div class="mwrap"><div class="mlist" id="aConvs"></div>
+          <div class="mthread"><div id="aThHead" class="sub">Elige una conversación o toca «Escribir» en la tabla de usuarios.</div><div class="msgs" id="aThread"></div>
+            <form id="aReplyForm" class="mreply" hidden><label for="aReply" style="position:absolute;left:-9999px">Respuesta</label><textarea id="aReply" maxlength="600" placeholder="Escribe tu respuesta…"></textarea><button class="abtn">Enviar respuesta</button></form></div></div>
+        <p class="anote">Las respuestas las escribe una persona del equipo y llegan al instante a la app del usuario.</p></section>
+      <section class="apanel" style="margin-top:16px"><h2>Usuarios <small id="aUsN"></small></h2><div style="overflow-x:auto"><table class="utable"><thead><tr><th>Alias</th><th>Plan</th><th>Ánimo hoy</th><th>Últimos 7 días</th><th>PHQ-9</th><th>Última actividad</th><th></th></tr></thead><tbody id="aUsers"></tbody></table></div></section>
       <p class="anote" id="aHelp"></p>
     </div>
   </div>
@@ -557,14 +594,14 @@ const def={alias:'Vale',premium:false,per:'m',week:[1,2,2,3,1,3,null],today:null
  entries:[{d:fmtDay(ago(1)),m:3,t:['Familia','Ejercicio'],x:'Salí a caminar con mi hermana. Me ayudó más de lo que pensé.'},
           {d:fmtDay(ago(2)),m:1,t:['Trabajo','Sueño'],x:'Dormí mal y en la reunión sentí que no daba más.'},
           {d:fmtDay(ago(4)),m:2,t:['Soledad'],x:'Fin de semana sin planes. Escribí aquí en vez de quedarme en la cama.'}],
- chat:[],trust:{n:'',t:''},ps:['','',''],appt:null,phq:null,user:null,cita:null,alertas:[],seen:{},cid:'c'+Math.random().toString(36).slice(2,10)};
+ chat:[],trust:{n:'',t:''},ps:['','',''],appt:null,phq:null,user:null,cita:null,alertas:[],seen:{},mc:[],seenMsg:0,notifMsg:0,cid:'c'+Math.random().toString(36).slice(2,10)};
 const S=Object.assign({},def,load()||{});
 
 /* navegación */
-const VIEWS=['inicio','diario','chat','bienestar','perfil','crisis','cita','planes','test','bienvenida','registro','ingreso','politica'];
+const VIEWS=['mensajes','inicio','diario','chat','bienestar','perfil','crisis','cita','planes','test','bienvenida','registro','ingreso','politica'];
 const OPEN=['bienvenida','registro','ingreso','politica','crisis'];
 let prevView='bienvenida';
-function go(v){if(v==='admin'){showAdmin();return}document.body.classList.remove('adm');if(!VIEWS.includes(v))v=S.user?'inicio':'bienvenida';if(!S.user&&!OPEN.includes(v))v='bienvenida';if(S.user&&['bienvenida','registro','ingreso'].includes(v))v='inicio';const cur=($('.view.on')||{}).id;if(v==='politica'&&cur&&cur!=='v-politica')prevView=cur.slice(2);document.body.classList.toggle('noauth',!S.user);$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));$('#scr').scrollTop=0;if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);if(v==='chat')setTimeout(()=>{$('#scr').scrollTop=1e6},30)}
+function go(v){if(v==='admin'){showAdmin();return}document.body.classList.remove('adm');if(!VIEWS.includes(v))v=S.user?'inicio':'bienvenida';if(!S.user&&!OPEN.includes(v))v='bienvenida';if(S.user&&['bienvenida','registro','ingreso'].includes(v))v='inicio';const cur=($('.view.on')||{}).id;if(v==='politica'&&cur&&cur!=='v-politica')prevView=cur.slice(2);document.body.classList.toggle('noauth',!S.user);$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));$('#scr').scrollTop=0;if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);if(v==='chat')setTimeout(()=>{$('#scr').scrollTop=1e6},30);if(v==='mensajes')renderMsgs()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();go(b.dataset.go)}});
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
 
@@ -703,7 +740,7 @@ const store={
  del(col,id){if(online)return DB.doc(col+'/'+id).delete().catch(()=>{});local.del(col,id);return Promise.resolve()},
  watchDoc(col,id,cb){if(online)return DB.doc(col+'/'+id).onSnapshot(sn=>cb(sn.exists?sn.data():null),()=>{});return local.watchDoc(col,id,cb)},
  watchCol(col,cb){if(online)return DB.collection(col).onSnapshot(q=>{const o={};q.docs.forEach(d=>{o[d.id]=d.data()});cb(o)},()=>{if(document.body.classList.contains('adm')){$('#aHelp').textContent='No se pudieron leer los datos: esta cuenta no tiene permiso de equipo o las reglas de la base de datos no están bien configuradas.'}});return local.watchCol(col,cb)}};
-function buildDoc(){const w=S.week.slice();w[6]=S.today;return{alias:S.alias,plan:S.premium?'Premium':'Gratis',animo:S.today,semana:w,cita:S.cita||null,alertas:(S.alertas||[]).slice(-20),phq:S.phq&&S.phq.t?{s:S.phq.s,i9:S.phq.i9,t:S.phq.t}:null,visto:Date.now()}}
+function buildDoc(){const w=S.week.slice();w[6]=S.today;return{alias:S.alias,plan:S.premium?'Premium':'Gratis',animo:S.today,semana:w,cita:S.cita||null,mc:(S.mc||[]).slice(-50),alertas:(S.alertas||[]).slice(-20),phq:S.phq&&S.phq.t?{s:S.phq.s,i9:S.phq.i9,t:S.phq.t}:null,visto:Date.now()}}
 function queuePush(){if(!S.user)return;clearTimeout(pt);pt=setTimeout(()=>store.set('clientes',myId(),buildDoc()),400)}
 function removeRemote(){store.del('clientes',myId());store.del('gestion',myId())}
 function addAlert(tipo,detalle){S.alertas=S.alertas||[];S.alertas.push({id:'a'+Date.now(),tipo,detalle,t:Date.now()})}
@@ -714,12 +751,28 @@ function citaEstado(){return S.cita&&G&&G.citas?G.citas[String(S.cita.t)]||'pend
 function citaEstadoTxt(){return EST[citaEstado()]||'Por confirmar'}
 function renderCitaState(){const el=$('#citaState');if(!el)return;if(!S.cita){el.innerHTML='';return}const e=citaEstado();
  el.innerHTML=`<div class="card" style="background:${e==='confirmada'?'var(--mint)':e==='pendiente'?'var(--butter)':'var(--sosbg)'};border:0"><h3>Tu cita: ${esc(citaEstadoTxt())}</h3><p class="sub" style="color:var(--ink)">${esc(S.cita.doc)} · ${esc(S.cita.fecha)} a las ${esc(S.cita.hora)}${e==='reprogramar'?'. Tu psicóloga pidió otro horario: elige uno nuevo abajo.':e==='pendiente'?'. El equipo de AMIGA la confirmará en breve.':''}</p></div>`}
-function applyG(g){G=g||{};renderCitaState();renderPerfil();if(!S.cita||!S.user||document.body.classList.contains('adm'))return;const e=citaEstado(),k='cita'+S.cita.t;if(e!=='pendiente'&&S.seen[k]!==e){S.seen[k]=e;try{localStorage.setItem(K,JSON.stringify(S))}catch(x){}
+function applyG(g){G=g||{};renderCitaState();renderPerfil();renderMsgs();if(!S.cita||!S.user||document.body.classList.contains('adm'))return;const e=citaEstado(),k='cita'+S.cita.t;if(e!=='pendiente'&&S.seen[k]!==e){S.seen[k]=e;try{localStorage.setItem(K,JSON.stringify(S))}catch(x){}
  sheet(e==='confirmada'?'Tu cita está confirmada':e==='reprogramar'?'Hay que cambiar tu cita':'Tu cita fue cancelada',e==='confirmada'?`${S.cita.doc} te espera el ${S.cita.fecha} a las ${S.cita.hora}. Recibirás el enlace de videollamada 15 minutos antes.`:e==='reprogramar'?'Tu psicóloga no puede en ese horario. Entra a Psicólogo y elige otro.':'Puedes agendar una nueva cita cuando quieras.',e==='reprogramar'?[{l:'Elegir otro horario',f:()=>go('cita')},{l:'Después',g:1}]:null,e!=='cancelada')}}
 let unG=null;function watchMine(){if(unG)unG();unG=store.watchDoc('gestion',myId(),applyG)}
 
+/* mensajes con el equipo (cliente) */
+const hhmm=t=>{const d=new Date(t);return (d.toDateString()===new Date().toDateString()?'':d.getDate()+'/'+(d.getMonth()+1)+' ')+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
+function thread(mine,team){return[...(mine||[]).map(m=>({...m,u:1})),...(team||[]).map(m=>({...m,u:0}))].sort((a,b)=>a.t-b.t)}
+function renderMsgs(){const team=(G&&G.ma)||[],all=thread(S.mc,team);
+ const onView=$('#v-mensajes').classList.contains('on')&&!document.body.classList.contains('adm');
+ const last=team.length?team[team.length-1].t:0;
+ if(onView&&last>S.seenMsg){S.seenMsg=last;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+ const unread=team.filter(m=>m.t>S.seenMsg).length;
+ $('#tmsgs').innerHTML=all.length?all.map(m=>m.u?`<div class="m u">${esc(m.x)}<small>${hhmm(m.t)}</small></div>`:`<div class="m t"><i>Equipo AMIGA</i>${esc(m.x)}<small>${hhmm(m.t)}</small></div>`).join(''):'<p class="tempty">Escríbenos lo que quieras contarnos o preguntarnos. Una persona del equipo te responderá aquí.</p>';
+ $('#msgBar').hidden=!unread;$('#msgBarTxt').textContent=unread===1?'Tienes un mensaje nuevo del equipo AMIGA':`Tienes ${unread} mensajes nuevos del equipo AMIGA`;
+ $('#msgN').textContent=unread?unread+' nuevo'+(unread>1?'s':''):'';
+ if(unread&&last>S.notifMsg&&S.user&&!onView&&!document.body.classList.contains('adm')){S.notifMsg=last;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
+  sheet('Te escribió el equipo AMIGA',team[team.length-1].x.slice(0,140),[{l:'Ver mensaje',f:()=>go('mensajes')},{l:'Después',g:1}],false)}
+ if(onView)setTimeout(()=>{$('#scr').scrollTop=1e6},30)}
+$('#tcompose').addEventListener('submit',e=>{e.preventDefault();const x=$('#ttxt').value.trim();if(!x)return;S.mc=S.mc||[];S.mc.push({t:Date.now(),x});if(S.mc.length>50)S.mc=S.mc.slice(-50);$('#ttxt').value='';save();renderMsgs()});
+
 /* panel del equipo */
-let AC={},AG={},unA=null,unAG=null;
+let AC={},AG={},unA=null,unAG=null,selU=null;
 const ago2=t=>{if(!t)return'—';const m=Math.round((Date.now()-t)/60000);return m<1?'ahora':m<60?`hace ${m} min`:m<1440?`hace ${Math.round(m/60)} h`:`hace ${Math.round(m/1440)} d`};
 const money=n=>'$'+Number(n||0).toLocaleString('es-CO');
 function showAdmin(){document.body.classList.add('adm');if(location.hash!=='#admin')history.replaceState(null,'','#admin');
@@ -728,7 +781,7 @@ function showAdmin(){document.body.classList.add('adm');if(location.hash!=='#adm
  $('#aMode').textContent=FB?'En vivo · Firebase':online?'En vivo · base de datos en línea':'En vivo · modo demostración';
  $('#aHelp').textContent=FB?'Modo Firebase: los clientes usan la app desde su propio celular y sus acciones llegan aquí al instante. Usa el panel en otro dispositivo o en una ventana de incógnito, no en la misma ventana del cliente.':online?'Modo en línea: los cambios llegan desde cualquier dispositivo con sesión en Claude y permiso de colaborar en esta app.':'Modo demostración: abre la app en otra ventana de este mismo navegador (enlace «Ver la app») y verás aquí cada acción al instante. Los datos se guardan solo en este navegador.';
  if(!deny&&!unA){unA=store.watchCol('clientes',c=>{AC=c;renderAdmin()});unAG=store.watchCol('gestion',g=>{AG=g;renderAdmin()})}renderAdmin()}
-function setG(id,patch){const cur=JSON.parse(JSON.stringify(AG[id]||{}));const n={...cur,citas:{...(cur.citas||{}),...(patch.citas||{})},atendidas:{...(cur.atendidas||{}),...(patch.atendidas||{})}};AG[id]=n;renderAdmin();store.set('gestion',id,n)}
+function setG(id,patch){const cur=JSON.parse(JSON.stringify(AG[id]||{}));const n={...cur,citas:{...(cur.citas||{}),...(patch.citas||{})},atendidas:{...(cur.atendidas||{}),...(patch.atendidas||{})},ma:patch.ma||cur.ma||[]};AG[id]=n;renderAdmin();store.set('gestion',id,n)}
 function renderAdmin(){if(!document.body.classList.contains('adm')||$('#aMain').style.display==='none')return;
  const ids=Object.keys(AC).filter(id=>AC[id]&&AC[id].alias);const users=ids.map(id=>({id,...AC[id],g:AG[id]||{}})).sort((a,b)=>(b.visto||0)-(a.visto||0));
  const alerts=[];users.forEach(u=>(u.alertas||[]).forEach(a=>alerts.push({...a,u})));alerts.sort((a,b)=>b.t-a.t);
@@ -736,15 +789,26 @@ function renderAdmin(){if(!document.body.classList.contains('adm')||$('#aMain').
  const citas=users.filter(u=>u.cita).map(u=>({u,c:u.cita,e:(u.g.citas||{})[String(u.cita.t)]||'pendiente'})).sort((a,b)=>b.c.t-a.c.t);
  const pend=citas.filter(x=>x.e==='pendiente').length;const moods=users.filter(u=>u.animo!=null&&u.animo!==undefined);
  const avg=moods.length?moods.reduce((s,u)=>s+u.animo,0)/moods.length:null;
+ const convs=users.map(u=>({u,th:thread(u.mc,u.g.ma)})).filter(c=>c.th.length).sort((a,b)=>b.th[b.th.length-1].t-a.th[a.th.length-1].t);
+ const sinResp=convs.filter(c=>c.th[c.th.length-1].u).length;
  const ingresos=citas.filter(x=>x.e==='confirmada').reduce((s,x)=>s+(x.c.precio||0),0);
- $('#aKpis').innerHTML=[[users.length,'usuarios registrados'],[open.length,'alertas sin atender',open.length?'warn':''],[pend,'citas por confirmar'],[avg==null?'—':MOODS[Math.round(avg)].n,'ánimo promedio de hoy'],[users.filter(u=>u.plan==='Premium').length,'usuarios Premium'],[money(ingresos),'en citas confirmadas']].map(k=>`<div class="kpi ${k[2]||''}"><b>${esc(k[0])}</b><span>${k[1]}</span></div>`).join('');
+ $('#aKpis').innerHTML=[[users.length,'usuarios registrados'],[open.length,'alertas sin atender',open.length?'warn':''],[pend,'citas por confirmar'],[avg==null?'—':MOODS[Math.round(avg)].n,'ánimo promedio de hoy'],[sinResp,'mensajes sin responder',sinResp?'warn':''],[users.filter(u=>u.plan==='Premium').length,'usuarios Premium'],[money(ingresos),'en citas confirmadas']].map(k=>`<div class="kpi ${k[2]||''}"><b>${esc(k[0])}</b><span>${k[1]}</span></div>`).join('');
  $('#aAlN').textContent=open.length?open.length+' sin atender':'';
  $('#aAlerts').innerHTML=alerts.length?alerts.slice(0,12).map(a=>{const ok=(a.u.g.atendidas||{})[a.id];return `<div class="arow"><span class="alert-dot ${ok?'ok':''}"></span><div class="who"><b>${esc(a.u.alias)}</b><span>${esc(a.detalle)} · ${ago2(a.t)}</span></div>${ok?'<span class="st a">Atendida</span>':`<button class="abtn" data-at="${esc(a.u.id)}|${esc(a.id)}">Marcar atendida</button>`}</div>`}).join(''):'<p class="aempty">Sin alertas. Si un usuario escribe algo de riesgo en el chat o marca la pregunta 9 del PHQ-9, aparece aquí al instante.</p>';
  $('#aCiN').textContent=pend?pend+' por confirmar':'';
  $('#aCitas').innerHTML=citas.length?citas.map(x=>`<div class="arow"><div class="who"><b>${esc(x.u.alias)} con ${esc(x.c.doc)}</b><span>${esc(x.c.fecha)} · ${esc(x.c.hora)} · ${money(x.c.precio)}</span></div><span class="st ${x.e==='confirmada'?'c':x.e==='pendiente'?'p':'x'}">${esc(EST[x.e]||'Por confirmar')}</span>${x.e==='pendiente'?`<button class="abtn" data-ci="${esc(x.u.id)}|${x.c.t}|confirmada">Confirmar</button><button class="abtn r" data-ci="${esc(x.u.id)}|${x.c.t}|reprogramar">Reprogramar</button>`:''}</div>`).join(''):'<p class="aempty">Aún no hay citas. Cuando un usuario agende en «Psicólogo», la verás aquí para confirmarla.</p>';
  $('#aUsN').textContent=users.length?users.length+' en total':'';
- $('#aUsers').innerHTML=users.length?users.map(u=>{const m=u.animo;const w=(u.semana||[]).map(v=>`<i style="height:${v==null?12:28+v*18}%;background:${v==null?'var(--line)':MOODS[v].c}"></i>`).join('');return `<tr><td><b>${esc(u.alias)}</b></td><td>${esc(u.plan||'Gratis')}</td><td>${m==null?'<span class="sub">Sin registro</span>':`<span class="mface">${face(m)}${esc(MOODS[m].n)}</span>`}</td><td class="hide"><div class="spark">${w}</div></td><td class="n">${u.phq?esc(u.phq.s)+' / 27':'—'}</td><td class="n">${ago2(u.visto)}</td></tr>`}).join(''):'<tr><td colspan="6" class="aempty">Aún no hay usuarios. Abre la app en otra ventana y crea una cuenta.</td></tr>'}
-$('#adm').addEventListener('click',e=>{const a=e.target.closest('[data-at]'),c=e.target.closest('[data-ci]');
+ $('#aUsers').innerHTML=users.length?users.map(u=>{const m=u.animo;const w=(u.semana||[]).map(v=>`<i style="height:${v==null?12:28+v*18}%;background:${v==null?'var(--line)':MOODS[v].c}"></i>`).join('');return `<tr><td><b>${esc(u.alias)}</b></td><td>${esc(u.plan||'Gratis')}</td><td>${m==null?'<span class="sub">Sin registro</span>':`<span class="mface">${face(m)}${esc(MOODS[m].n)}</span>`}</td><td class="hide"><div class="spark">${w}</div></td><td class="n">${u.phq?esc(u.phq.s)+' / 27':'—'}</td><td class="n">${ago2(u.visto)}</td><td><button class="abtn g" data-open="${esc(u.id)}">Escribir</button></td></tr>`}).join(''):'<tr><td colspan="7" class="aempty">Aún no hay usuarios. Abre la app en otra ventana y crea una cuenta.</td></tr>';
+ renderConvs(users,convs,sinResp)}
+function renderConvs(users,convs,sinResp){$('#aMsN').textContent=sinResp?sinResp+' sin responder':'';
+ $('#aConvs').innerHTML=convs.length?convs.map(c=>{const l=c.th[c.th.length-1];return `<button class="conv ${selU===c.u.id?'on':''}" data-open="${esc(c.u.id)}"><b>${esc(c.u.alias)}${l.u?'<span class="st p">Nuevo</span>':''}</b><span>${l.u?'':'Tú: '}${esc(l.x)}</span></button>`}).join(''):'<p class="aempty">Aún no hay mensajes. Cuando un usuario escriba desde «Mensajes con el equipo», aparecerá aquí.</p>';
+ const u=users.find(x=>x.id===selU);$('#aReplyForm').hidden=!u;
+ if(!u){$('#aThHead').textContent='Elige una conversación o toca «Escribir» en la tabla de usuarios.';$('#aThread').innerHTML='';return}
+ $('#aThHead').innerHTML=`<b style="color:var(--ink)">${esc(u.alias)}</b> · ${esc(u.plan||'Gratis')}${u.animo!=null?' · ánimo hoy: '+esc(MOODS[u.animo].n):''}`;
+ const th=thread(u.mc,u.g.ma);const box=$('#aThread');
+ box.innerHTML=th.length?th.map(m=>m.u?`<div class="m a">${esc(m.x)}<small>${hhmm(m.t)}</small></div>`:`<div class="m u">${esc(m.x)}<small>Equipo · ${hhmm(m.t)}</small></div>`).join(''):'<p class="aempty">Sin mensajes todavía. Escribe el primero.</p>';box.scrollTop=1e6}
+$('#aReplyForm').addEventListener('submit',e=>{e.preventDefault();const x=$('#aReply').value.trim();if(!x||!selU)return;const ma=[...((AG[selU]||{}).ma||[]),{t:Date.now(),x}].slice(-50);$('#aReply').value='';setG(selU,{ma})});
+$('#adm').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){selU=o.dataset.open;renderAdmin();$('#aReply').focus();return}const a=e.target.closest('[data-at]'),c=e.target.closest('[data-ci]');
  if(a){const[id,aid]=a.dataset.at.split('|');setG(id,{atendidas:{[aid]:Date.now()}})}
  if(c){const[id,t,st]=c.dataset.ci.split('|');setG(id,{citas:{[t]:st}})}});
 
