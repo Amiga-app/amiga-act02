@@ -46,3 +46,7 @@ En `#admin` (por ejemplo `https://TU-USUARIO.github.io/amiga-act02/#admin`) est�
 - Fase 1: PWA en HTML, CSS y JavaScript, sin servidor; funciona sin conexión después de abrirla una vez.
 - Fase 2 (propuesta): app multiplataforma en Flutter para Google Play y App Store.
 - Tecnología 4.0: inteligencia artificial conversacional con detección de riesgo y derivación a psicólogos (en el prototipo, simulada con reglas).
+
+## Derechos de autor
+
+© 2026 AMIGA – Equipo 3. **Todos los derechos reservados.** El repositorio es público solo para su revisión académica; no se concede ningún permiso para copiar, modificar, distribuir o usar comercialmente el código, el diseño, los textos, las imágenes ni la marca AMIGA. Ver el archivo [LICENSE](LICENSE).

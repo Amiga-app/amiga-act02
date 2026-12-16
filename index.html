@@ -527,6 +527,7 @@ textarea{min-height:84px;resize:vertical}
     </div>
     <p class="proto" role="note"><b>AMIGA está en fase de lanzamiento.</b> El servicio de teleconsulta con psicólogos estará disponible próximamente. AMIGA complementa, y no reemplaza, la atención profesional. En una emergencia llama a la <b>Línea 106</b> o al <b>123</b>.</p>
     <p class="legal">Al continuar aceptas la <button data-go="politica">política de uso y tratamiento de datos</button>.</p>
+    <p class="legal" style="margin-top:6px">© 2026 AMIGA. Todos los derechos reservados.</p>
   </div>
 </section>
 
@@ -912,11 +913,20 @@ $('#wipe').addEventListener('click',()=>sheet('¿Borrar todos tus datos?','Se el
 const okMail=m=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m);
 $('#fReg').addEventListener('submit',e=>{e.preventDefault();const a=$('#rAlias').value.trim(),m=$('#rMail').value.trim(),p=$('#rPass').value;let er='';
  if(!a)er='Escribe un alias.';else if(!okMail(m))er='Revisa tu correo.';else if(p.length<8||!/\d/.test(p)||!/[a-zA-Z]/.test(p))er='La contraseña debe tener 8 caracteres, con letras y números.';else if(!$('#rAge').checked)er='AMIGA es para personas mayores de 18 años.';else if(!$('#rPol').checked)er='Para continuar debes aceptar la política de datos.';
- $('#rErr').textContent=er;if(er)return;S.user={mail:m};S.alias=a;rememberAlias(m,a);save();$('#fReg').reset();renderAll();go('inicio');sheet('Bienvenida, '+a,'Tu cuenta está lista. Empieza contándonos cómo llegas hoy.')});
-$('#fLog').addEventListener('submit',e=>{e.preventDefault();const m=$('#lMail').value.trim(),p=$('#lPass').value;let er='';if(!okMail(m))er='Revisa tu correo.';else if(p.length<8)er='La contraseña tiene al menos 8 caracteres.';$('#lErr').textContent=er;if(er)return;S.user={mail:m};S.alias=aliasFor(m);save();$('#fLog').reset();renderAll();go('inicio')});
-$('#forgot').addEventListener('click',()=>sheet('Recupera tu contraseña','Te enviaríamos un enlace a tu correo para crear una nueva. (Demostración: no se envía ningún correo.)',null,false));
+ $('#rErr').textContent=er;if(er)return;
+ const done=()=>{S.user={mail:m};S.alias=a;rememberAlias(m,a);save();$('#fReg').reset();renderAll();go('inicio');sheet('Bienvenida, '+a,'Tu cuenta está lista. Empieza contándonos cómo llegas hoy.')};
+ if(!FBON())return done();
+ busy('#fReg',true);fbRegister(m,p).then(()=>{busy('#fReg',false);done();goOnline()}).catch(x=>{busy('#fReg',false);$('#rErr').textContent=authMsg(x)})});
+$('#fLog').addEventListener('submit',e=>{e.preventDefault();const m=$('#lMail').value.trim(),p=$('#lPass').value;let er='';if(!okMail(m))er='Revisa tu correo.';else if(p.length<8)er='La contraseña tiene al menos 8 caracteres.';$('#lErr').textContent=er;if(er)return;
+ const done=()=>{S.user={mail:m};if(!S.alias||S.alias==='Vale'||S.alias==='Amiga')S.alias=aliasFor(m);save();$('#fLog').reset();renderAll();go('inicio')};
+ if(!FBON()){S.alias=aliasFor(m);return done()}
+ busy('#fLog',true);fbLogin(m,p).then(()=>{busy('#fLog',false);done();goOnline()}).catch(x=>{busy('#fLog',false);$('#lErr').textContent=authMsg(x)})});
+$('#forgot').addEventListener('click',()=>{const m=$('#lMail').value.trim();
+ if(!FBON())return sheet('Recupera tu contraseña','En la app publicada te llega un enlace a tu correo para crear una contraseña nueva.',null,false);
+ if(!okMail(m)){$('#lErr').textContent='Escribe tu correo arriba y vuelve a tocar «Olvidé mi contraseña».';return}
+ FB.sendPasswordResetEmail(m).then(()=>sheet('Revisa tu correo','Si '+m+' tiene una cuenta en AMIGA, te enviamos un enlace para crear una contraseña nueva. Mira también en spam.',null,false)).catch(x=>{$('#lErr').textContent=authMsg(x)})});
 $('#polBack').addEventListener('click',()=>go(prevView||'bienvenida'));
-$('#logout').addEventListener('click',()=>{S.user=null;save();go('bienvenida')});
+$('#logout').addEventListener('click',async()=>{S.user=null;save();go('bienvenida');if(FBON()){try{localStorage.removeItem('amiga-team');await FB.signOut();await FB.signInAnonymously();UID=FB.currentUser.uid;CAN_ADMIN=false;goOnline()}catch(e){}}});
 
 /* ---------- datos compartidos: app del cliente <-> panel del equipo ---------- */
 const SH='amiga-shared-v1';
@@ -1021,9 +1031,17 @@ async function connectFirebase(){const cfg=window.AMIGA_FIREBASE;if(!cfg||!cfg.a
  const V='https://www.gstatic.com/firebasejs/10.12.2/';await loadJs(V+'firebase-app-compat.js');await loadJs(V+'firebase-auth-compat.js');await loadJs(V+'firebase-firestore-compat.js');
  const fb=window.firebase;fb.initializeApp(cfg);FB=fb.auth();DB=fb.firestore();
  await new Promise(r=>{const u=FB.onAuthStateChanged(()=>{u();r()})});if(!FB.currentUser)await FB.signInAnonymously();
- UID=FB.currentUser.uid;CAN_ADMIN=!FB.currentUser.isAnonymous;online=true;return true}
+ UID=FB.currentUser.uid;let tm=false;try{tm=localStorage.getItem('amiga-team')==='1'}catch(e){}CAN_ADMIN=!FB.currentUser.isAnonymous&&tm;online=true;return true}
+function FBON(){return !!(FB&&online&&DB&&DB.collection)}
+function busy(f,on){const b=$(f+' .btn');if(b){b.disabled=on;b.style.opacity=on?.6:1}}
+function authMsg(x){const c=(x&&x.code)||'';const M={'auth/email-already-in-use':'Ese correo ya tiene una cuenta. Entra con «Ya tengo cuenta».','auth/credential-already-in-use':'Ese correo ya tiene una cuenta. Entra con «Ya tengo cuenta».','auth/invalid-credential':'Correo o contraseña incorrectos.','auth/invalid-login-credentials':'Correo o contraseña incorrectos.','auth/wrong-password':'Correo o contraseña incorrectos.','auth/user-not-found':'No hay una cuenta con ese correo. Créala en «Crear mi cuenta».','auth/weak-password':'La contraseña es muy débil. Usa al menos 8 caracteres con letras y números.','auth/invalid-email':'El correo no tiene un formato válido.','auth/too-many-requests':'Demasiados intentos. Espera unos minutos y vuelve a intentarlo.','auth/network-request-failed':'Sin conexión. Revisa tu internet.','auth/operation-not-allowed':'El registro con correo está desactivado en Firebase.','auth/missing-email':'Escribe tu correo.'};return M[c]||'No se pudo completar. Intenta de nuevo.'}
+async function fbRegister(m,p){const u=FB.currentUser;
+ if(u&&u.isAnonymous){await u.linkWithCredential(firebase.auth.EmailAuthProvider.credential(m,p))}else{await FB.createUserWithEmailAndPassword(m,p)}
+ try{localStorage.removeItem('amiga-team')}catch(e){}UID=FB.currentUser.uid;CAN_ADMIN=false}
+async function fbLogin(m,p){await FB.signInWithEmailAndPassword(m,p);try{localStorage.removeItem('amiga-team')}catch(e){}UID=FB.currentUser.uid;CAN_ADMIN=false;
+ try{const d=await DB.collection('clientes').doc(UID).get();if(d.exists){const c=d.data();if(c.alias)S.alias=c.alias;S.premium=c.plan==='Premium';if(c.cita)S.cita=c.cita;if(Array.isArray(c.mc))S.mc=c.mc;if(Array.isArray(c.alertas))S.alertas=c.alertas;if(c.phq)S.phq=c.phq;if(Array.isArray(c.semana)){S.week=c.semana.slice();S.today=c.semana[6]??S.today}if(c.alta)S.alta=c.alta;if(c.origen)S.origen=c.origen;rememberAlias(m,S.alias)}}catch(e){}}
 function goOnline(){if(unA){unA();unAG();unA=unAG=null}watchMine();queuePush();if(document.body.classList.contains('adm'))showAdmin()}
-$('#aLogin').addEventListener('submit',async e=>{e.preventDefault();$('#aErr').textContent='';try{await FB.signInWithEmailAndPassword($('#aMail').value.trim(),$('#aPass').value);UID=FB.currentUser.uid;CAN_ADMIN=true;goOnline()}catch(x){const c=(x&&x.code)||'';const M={'auth/invalid-credential':'La contraseña no coincide con la de esa cuenta en Firebase.','auth/invalid-login-credentials':'La contraseña no coincide con la de esa cuenta en Firebase.','auth/wrong-password':'La contraseña no coincide con la de esa cuenta en Firebase.','auth/user-not-found':'Esa cuenta no existe en Firebase. Créala en Authentication → Usuarios.','auth/too-many-requests':'Demasiados intentos seguidos: Firebase bloqueó el acceso un rato. Espera 15 minutos y vuelve a intentarlo.','auth/network-request-failed':'No hay conexión con Firebase. Revisa tu internet.','auth/operation-not-allowed':'El acceso con correo y contraseña está desactivado en Firebase.','auth/invalid-email':'El correo no tiene un formato válido.','auth/user-disabled':'Esa cuenta está deshabilitada en Firebase.'};$('#aErr').textContent=(M[c]||'No se pudo entrar.')+(c?' (código: '+c+')':'')}});
+$('#aLogin').addEventListener('submit',async e=>{e.preventDefault();$('#aErr').textContent='';try{await FB.signInWithEmailAndPassword($('#aMail').value.trim(),$('#aPass').value);try{localStorage.setItem('amiga-team','1')}catch(e){}UID=FB.currentUser.uid;CAN_ADMIN=true;goOnline()}catch(x){const c=(x&&x.code)||'';const M={'auth/invalid-credential':'La contraseña no coincide con la de esa cuenta en Firebase.','auth/invalid-login-credentials':'La contraseña no coincide con la de esa cuenta en Firebase.','auth/wrong-password':'La contraseña no coincide con la de esa cuenta en Firebase.','auth/user-not-found':'Esa cuenta no existe en Firebase. Créala en Authentication → Usuarios.','auth/too-many-requests':'Demasiados intentos seguidos: Firebase bloqueó el acceso un rato. Espera 15 minutos y vuelve a intentarlo.','auth/network-request-failed':'No hay conexión con Firebase. Revisa tu internet.','auth/operation-not-allowed':'El acceso con correo y contraseña está desactivado en Firebase.','auth/invalid-email':'El correo no tiene un formato válido.','auth/user-disabled':'Esa cuenta está deshabilitada en Firebase.'};$('#aErr').textContent=(M[c]||'No se pudo entrar.')+(c?' (código: '+c+')':'')}});
 $('#aShow').addEventListener('change',e=>{$('#aPass').type=e.target.checked?'text':'password'});
 async function connect(){try{if(await connectFirebase().catch(()=>false)){goOnline();return}}catch(e){}try{if(!window.claude||typeof window.claude.use!=='function')return;const[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;
  DB=db;UID=id;CAN_ADMIN=!!(await user.canEdit().catch(()=>false));online=true;
