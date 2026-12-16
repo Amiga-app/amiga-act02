@@ -49,4 +49,4 @@ En `#admin` (por ejemplo `https://TU-USUARIO.github.io/amiga-act02/#admin`) est�
 
 ## Derechos de autor
 
-© 2026 AMIGA – Equipo 3. **Todos los derechos reservados.** El repositorio es público solo para su revisión académica; no se concede ningún permiso para copiar, modificar, distribuir o usar comercialmente el código, el diseño, los textos, las imágenes ni la marca AMIGA. Ver el archivo [LICENSE](LICENSE).
+© 2026 Luisa Fernanda Viatela Basto, creadora y desarrolladora de AMIGA. **Todos los derechos reservados.** El repositorio es público solo para su revisión académica; no se concede ningún permiso para copiar, modificar, distribuir o usar comercialmente el código, el diseño, los textos, las imágenes ni la marca AMIGA. Ver el archivo [LICENSE](LICENSE).

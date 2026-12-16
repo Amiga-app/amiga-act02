@@ -527,7 +527,7 @@ textarea{min-height:84px;resize:vertical}
     </div>
     <p class="proto" role="note"><b>AMIGA está en fase de lanzamiento.</b> El servicio de teleconsulta con psicólogos estará disponible próximamente. AMIGA complementa, y no reemplaza, la atención profesional. En una emergencia llama a la <b>Línea 106</b> o al <b>123</b>.</p>
     <p class="legal">Al continuar aceptas la <button data-go="politica">política de uso y tratamiento de datos</button>.</p>
-    <p class="legal" style="margin-top:6px">© 2026 AMIGA. Todos los derechos reservados.</p>
+    <p class="legal" style="margin-top:6px">© 2026 AMIGA · Luisa Fernanda Viatela Basto. Todos los derechos reservados.</p>
   </div>
 </section>
 
@@ -690,7 +690,7 @@ body.adm #adm{display:block}
         <div class="mwrap"><div class="mlist" id="aConvs"></div>
           <div class="mthread"><div id="aThHead" class="sub">Elige una conversación o toca «Escribir» en la tabla de usuarios.</div><div class="msgs" id="aThread"></div>
             <form id="aReplyForm" class="mreply" hidden><label for="aReply" style="position:absolute;left:-9999px">Respuesta</label><textarea id="aReply" maxlength="600" placeholder="Escribe tu respuesta…"></textarea><button class="abtn">Enviar respuesta</button></form></div></div>
-        <p class="anote">Las respuestas las escribe una persona del equipo y llegan al instante a la app del usuario.</p></section>
+        <p class="anote">Las respuestas llegan al instante a la app del usuario, y la ve cuando la abre: AMIGA no envía notificaciones al celular. «✓✓ Leído» indica que ya abrió el mensaje.</p></section>
       <section class="apanel" style="margin-top:16px"><h2>Usuarios <small id="aUsN"></small></h2><div style="overflow-x:auto"><table class="utable"><thead><tr><th>Alias</th><th>Plan</th><th>Ánimo hoy</th><th>Últimos 7 días</th><th>PHQ-9</th><th>Última actividad</th><th></th></tr></thead><tbody id="aUsers"></tbody></table></div></section>
       <p class="anote" id="aHelp"></p>
     </div>
@@ -701,6 +701,7 @@ body.adm #adm{display:block}
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const GFAIL={};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const K='amiga-app-v1';
 const load=()=>{try{return JSON.parse(localStorage.getItem(K))||null}catch(e){return null}};
@@ -942,11 +943,11 @@ const local={
 let DB=null,UID=null,CAN_ADMIN=false,online=false,chain=Promise.resolve(),pt=null,G={};
 const myId=()=>online?UID:S.cid;
 const store={
- set(col,id,doc){if(online){chain=chain.then(()=>DB.doc(col+'/'+id).set(doc)).catch(()=>{});return chain}local.set(col,id,doc);return Promise.resolve()},
+ set(col,id,doc){if(online){const p=chain.then(()=>DB.doc(col+'/'+id).set(doc));chain=p.catch(()=>{});return p}local.set(col,id,doc);return Promise.resolve()},
  del(col,id){if(online)return DB.doc(col+'/'+id).delete().catch(()=>{});local.del(col,id);return Promise.resolve()},
  watchDoc(col,id,cb){if(online)return DB.doc(col+'/'+id).onSnapshot(sn=>cb(sn.exists?sn.data():null),()=>{});return local.watchDoc(col,id,cb)},
  watchCol(col,cb){if(online)return DB.collection(col).onSnapshot(q=>{const o={};q.docs.forEach(d=>{o[d.id]=d.data()});cb(o)},()=>{if(document.body.classList.contains('adm')){$('#aHelp').textContent='No se pudieron leer los datos: esta cuenta no tiene permiso de equipo o las reglas de la base de datos no están bien configuradas.'}});return local.watchCol(col,cb)}};
-function buildDoc(){const w=S.week.slice();w[6]=S.today;return{alias:S.alias,plan:S.premium?'Premium':'Gratis',animo:S.today,semana:w,cita:S.cita||null,mc:(S.mc||[]).slice(-50),alertas:(S.alertas||[]).slice(-20),phq:S.phq&&S.phq.t?{s:S.phq.s,i9:S.phq.i9,t:S.phq.t}:null,visto:Date.now(),alta:S.alta||Date.now(),origen:S.origen||'Directo'}}
+function buildDoc(){const w=S.week.slice();w[6]=S.today;return{alias:S.alias,plan:S.premium?'Premium':'Gratis',animo:S.today,semana:w,cita:S.cita||null,mc:(S.mc||[]).slice(-50),alertas:(S.alertas||[]).slice(-20),phq:S.phq&&S.phq.t?{s:S.phq.s,i9:S.phq.i9,t:S.phq.t}:null,visto:Date.now(),lm:S.seenMsg||0,alta:S.alta||Date.now(),origen:S.origen||'Directo'}}
 function queuePush(){if(!S.user)return;clearTimeout(pt);pt=setTimeout(()=>store.set('clientes',myId(),buildDoc()),400)}
 function removeRemote(){store.del('clientes',myId());store.del('gestion',myId())}
 function addAlert(tipo,detalle){S.alertas=S.alertas||[];S.alertas.push({id:'a'+Date.now(),tipo,detalle,t:Date.now()})}
@@ -967,7 +968,7 @@ function thread(mine,team){return[...(mine||[]).map(m=>({...m,u:1})),...(team||[
 function renderMsgs(){const team=(G&&G.ma)||[],all=thread(S.mc,team);
  const onView=$('#v-mensajes').classList.contains('on')&&!document.body.classList.contains('adm');
  const last=team.length?team[team.length-1].t:0;
- if(onView&&last>S.seenMsg){S.seenMsg=last;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+ if(onView&&last>S.seenMsg){S.seenMsg=last;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}queuePush()}
  const unread=team.filter(m=>m.t>S.seenMsg).length;
  $('#tmsgs').innerHTML=all.length?all.map(m=>m.u?`<div class="m u">${esc(m.x)}<small>${hhmm(m.t)}</small></div>`:`<div class="m t"><i>Equipo AMIGA</i>${esc(m.x)}<small>${hhmm(m.t)}</small></div>`).join(''):'<p class="tempty">Escríbenos lo que quieras contarnos o preguntarnos. Una persona del equipo te responderá aquí.</p>';
  $('#msgBar').hidden=!unread;$('#msgBarTxt').textContent=unread===1?'Tienes un mensaje nuevo del equipo AMIGA':`Tienes ${unread} mensajes nuevos del equipo AMIGA`;
@@ -987,7 +988,7 @@ function showAdmin(){document.body.classList.add('adm');if(location.hash!=='#adm
  $('#aMode').textContent=FB?'En vivo · Firebase':online?'En vivo · base de datos en línea':'En vivo · modo demostración';
  $('#aHelp').textContent=FB?'Modo Firebase: los clientes usan la app desde su propio celular y sus acciones llegan aquí al instante. Usa el panel en otro dispositivo o en una ventana de incógnito, no en la misma ventana del cliente.':online?'Modo en línea: los cambios llegan desde cualquier dispositivo con sesión en Claude y permiso de colaborar en esta app.':'Modo demostración: abre la app en otra ventana de este mismo navegador (enlace «Ver la app») y verás aquí cada acción al instante. Los datos se guardan solo en este navegador.';
  if(!deny&&!unA){unA=store.watchCol('clientes',c=>{AC=c;renderAdmin()});unAG=store.watchCol('gestion',g=>{AG=g;renderAdmin()})}renderAdmin()}
-function setG(id,patch){const cur=JSON.parse(JSON.stringify(AG[id]||{}));const n={...cur,citas:{...(cur.citas||{}),...(patch.citas||{})},atendidas:{...(cur.atendidas||{}),...(patch.atendidas||{})},ma:patch.ma||cur.ma||[]};AG[id]=n;renderAdmin();store.set('gestion',id,n)}
+function setG(id,patch){const cur=JSON.parse(JSON.stringify(AG[id]||{}));const n={...cur,citas:{...(cur.citas||{}),...(patch.citas||{})},atendidas:{...(cur.atendidas||{}),...(patch.atendidas||{})},ma:patch.ma||cur.ma||[]};AG[id]=n;delete GFAIL[id];renderAdmin();store.set('gestion',id,n).then(()=>{if($('#aHelp').dataset.err){$('#aHelp').textContent='';delete $('#aHelp').dataset.err}}).catch(x=>{GFAIL[id]=1;renderAdmin();const h=$('#aHelp');h.dataset.err=1;h.style.color='var(--sos)';h.textContent='No se pudo guardar en Firebase'+(x&&x.code?' ('+x.code+')':'')+'. Revisa que entraste con tu cuenta de administración y que las reglas de Firestore estén publicadas.';h.scrollIntoView({block:'center'})})}
 function renderAdmin(){if(!document.body.classList.contains('adm')||$('#aMain').style.display==='none')return;
  const ids=Object.keys(AC).filter(id=>AC[id]&&AC[id].alias);const users=ids.map(id=>({id,...AC[id],g:AG[id]||{}})).sort((a,b)=>(b.visto||0)-(a.visto||0));
  const alerts=[];users.forEach(u=>(u.alertas||[]).forEach(a=>alerts.push({...a,u})));alerts.sort((a,b)=>b.t-a.t);
@@ -1016,9 +1017,9 @@ function renderConvs(users,convs,sinResp){$('#aMsN').textContent=sinResp?sinResp
  $('#aConvs').innerHTML=convs.length?convs.map(c=>{const l=c.th[c.th.length-1];return `<button class="conv ${selU===c.u.id?'on':''}" data-open="${esc(c.u.id)}"><b>${esc(c.u.alias)}${l.u?'<span class="st p">Nuevo</span>':''}</b><span>${l.u?'':'Tú: '}${esc(l.x)}</span></button>`}).join(''):'<p class="aempty">Aún no hay mensajes. Cuando un usuario escriba desde «Mensajes con el equipo», aparecerá aquí.</p>';
  const u=users.find(x=>x.id===selU);$('#aReplyForm').hidden=!u;
  if(!u){$('#aThHead').textContent='Elige una conversación o toca «Escribir» en la tabla de usuarios.';$('#aThread').innerHTML='';return}
- $('#aThHead').innerHTML=`<b style="color:var(--ink)">${esc(u.alias)}</b> · ${esc(u.plan||'Gratis')}${u.animo!=null?' · ánimo hoy: '+esc(MOODS[u.animo].n):''}`;
- const th=thread(u.mc,u.g.ma);const box=$('#aThread');
- box.innerHTML=th.length?th.map(m=>m.u?`<div class="m a">${esc(m.x)}<small>${hhmm(m.t)}</small></div>`:`<div class="m u">${esc(m.x)}<small>Equipo · ${hhmm(m.t)}</small></div>`).join(''):'<p class="aempty">Sin mensajes todavía. Escribe el primero.</p>';box.scrollTop=1e6}
+ $('#aThHead').innerHTML=`<b style="color:var(--ink)">${esc(u.alias)}</b> · ${esc(u.plan||'Gratis')}${u.animo!=null?' · ánimo hoy: '+esc(MOODS[u.animo].n):''} · abrió la app: ${ago2(u.visto)}`;
+ const th=thread(u.mc,u.g.ma),lastT=((u.g.ma||[]).slice(-1)[0]||{}).t;const box=$('#aThread');
+ box.innerHTML=th.length?th.map(m=>m.u?`<div class="m a">${esc(m.x)}<small>${hhmm(m.t)}</small></div>`:`<div class="m u">${esc(m.x)}<small>Equipo · ${hhmm(m.t)} · ${GFAIL[u.id]&&m.t===lastT?'⚠ No se envió':(u.lm||0)>=m.t?'✓✓ Leído':'✓ Enviado, lo verá al abrir la app'}</small></div>`).join(''):'<p class="aempty">Sin mensajes todavía. Escribe el primero.</p>';box.scrollTop=1e6}
 $('#aReplyForm').addEventListener('submit',e=>{e.preventDefault();const x=$('#aReply').value.trim();if(!x||!selU)return;const ma=[...((AG[selU]||{}).ma||[]),{t:Date.now(),x}].slice(-50);$('#aReply').value='';setG(selU,{ma})});
 $('#adm').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){selU=o.dataset.open;renderAdmin();$('#aReply').focus();return}const a=e.target.closest('[data-at]'),c=e.target.closest('[data-ci]');
  if(a){const[id,aid]=a.dataset.at.split('|');setG(id,{atendidas:{[aid]:Date.now()}})}
